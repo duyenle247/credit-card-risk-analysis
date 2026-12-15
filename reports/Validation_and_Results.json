@@ -1,0 +1,26 @@
+{
+  "customers": 30000,
+  "defaults": 6636,
+  "default_rate": 0.2212,
+  "customer_month_rows": 180000,
+  "review_rule": "RecentRepaymentCode >= 2 AND DelinquentMonths >= 3",
+  "review_customers": 1952,
+  "review_defaults": 1433,
+  "review_default_rate": 0.7341188524590164,
+  "review_share_of_all_defaults": 0.2159433393610609,
+  "other_customers": 28048,
+  "other_default_rate": 0.1855034227039361,
+  "duplicate_attributes_excluding_id": 35,
+  "negative_september_statements": 590,
+  "over_limit_september_statements": 2115,
+  "education_unclassified": 345,
+  "marriage_unclassified": 54,
+  "raw_source_sha256": "d600d9ce50764f7ab525629e5c7d681746471a4db3c6980161cb2a963efac080",
+  "checks": {
+    "raw_sql_numeric_totals_equal_source": true,
+    "customer_ids_unique": true,
+    "monthly_keys_unique": true,
+    "six_month_totals_equal_source": true,
+    "every_segment_dimension_reconciles_to_total": true
+  }
+}

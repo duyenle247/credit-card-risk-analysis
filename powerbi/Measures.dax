@@ -1,0 +1,49 @@
+﻿// Table: CustomerRisk
+Customers = COUNTROWS(CustomerRisk)
+// Format: #,0
+
+Defaults = SUM(CustomerRisk[DefaultNextMonth])
+// Format: #,0
+
+Default Rate = DIVIDE([Defaults], [Customers])
+// Format: 0.00%
+
+Average Credit Limit = AVERAGE(CustomerRisk[CreditLimitNTD])
+// Format: #,0
+
+Review Customers = CALCULATE([Customers], CustomerRisk[ReviewSegmentFlag] = 1)
+// Format: #,0
+
+Review Defaults = CALCULATE([Defaults], CustomerRisk[ReviewSegmentFlag] = 1)
+// Format: #,0
+
+Review Default Rate = DIVIDE([Review Defaults], [Review Customers])
+// Format: 0.00%
+
+Review Share of Defaults = DIVIDE([Review Defaults], [Defaults])
+// Format: 0.00%
+
+Full Sample Default Rate = CALCULATE([Default Rate], REMOVEFILTERS(CustomerRisk))
+// Format: 0.00%
+
+// Table: CustomerMonthly
+Statement Amount = SUM(CustomerMonthly[StatementNTD])
+// Format: #,0
+
+Payment Amount = SUM(CustomerMonthly[PaymentNTD])
+// Format: #,0
+
+Monthly Customers = DISTINCTCOUNT(CustomerMonthly[CustomerID])
+// Format: #,0
+
+Delayed Customer Months = SUM(CustomerMonthly[DelayedFlag])
+// Format: #,0
+
+Delayed Customer Month Rate = DIVIDE([Delayed Customer Months], COUNTROWS(CustomerMonthly))
+// Format: 0.00%
+
+Avg Monthly Statements = DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Statement Amount]), 1000000)
+// Format: #,0.0
+
+Avg Monthly Payments = DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Payment Amount]), 1000000)
+// Format: #,0.0

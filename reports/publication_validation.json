@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "checks": {
+    "source_shape": [
+      30000,
+      25
+    ],
+    "unique_customers": 30000,
+    "default_count": 6636,
+    "default_rate": 0.2212,
+    "customer_month_rows": 180000,
+    "monthly_value_reconciliation": "All 180,000 repayment codes, statements and payments match the source columns.",
+    "customer_features_and_rule_match_source": true,
+    "segmentation_dimensions_checked": 6,
+    "review_clients": 1952,
+    "review_defaults": 1433,
+    "delayed_customer_months": 25026
+  },
+  "source_sha256": "d600d9ce50764f7ab525629e5c7d681746471a4db3c6980161cb2a963efac080"
+}

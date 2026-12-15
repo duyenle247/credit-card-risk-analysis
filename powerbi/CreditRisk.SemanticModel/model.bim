@@ -1,0 +1,340 @@
+{
+  "name": "CreditRisk",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "CustomerRisk",
+        "columns": [
+          {
+            "name": "CustomerID",
+            "dataType": "int64",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "CreditLimitNTD",
+            "dataType": "int64",
+            "sourceColumn": "CreditLimitNTD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Age",
+            "dataType": "int64",
+            "sourceColumn": "Age",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SexCode",
+            "dataType": "int64",
+            "sourceColumn": "SexCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EducationCode",
+            "dataType": "int64",
+            "sourceColumn": "EducationCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MarriageCode",
+            "dataType": "int64",
+            "sourceColumn": "MarriageCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DefaultNextMonth",
+            "dataType": "int64",
+            "sourceColumn": "DefaultNextMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AgeBand",
+            "dataType": "string",
+            "sourceColumn": "AgeBand",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "LimitBand",
+            "dataType": "string",
+            "sourceColumn": "LimitBand",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "EducationGroup",
+            "dataType": "string",
+            "sourceColumn": "EducationGroup",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RecentRepaymentCode",
+            "dataType": "int64",
+            "sourceColumn": "RecentRepaymentCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RecentStatusGroup",
+            "dataType": "string",
+            "sourceColumn": "RecentStatusGroup",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DelinquentMonths",
+            "dataType": "int64",
+            "sourceColumn": "DelinquentMonths",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthsAtLeast2Late",
+            "dataType": "int64",
+            "sourceColumn": "MonthsAtLeast2Late",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MaxRepaymentCode",
+            "dataType": "int64",
+            "sourceColumn": "MaxRepaymentCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DelinquencyBand",
+            "dataType": "string",
+            "sourceColumn": "DelinquencyBand",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SeptemberBillNTD",
+            "dataType": "int64",
+            "sourceColumn": "SeptemberBillNTD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SeptemberPaymentNTD",
+            "dataType": "int64",
+            "sourceColumn": "SeptemberPaymentNTD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StatementToLimitSep",
+            "dataType": "double",
+            "sourceColumn": "StatementToLimitSep",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StatementRatioBand",
+            "dataType": "string",
+            "sourceColumn": "StatementRatioBand",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ReviewSegmentFlag",
+            "dataType": "int64",
+            "sourceColumn": "ReviewSegmentFlag",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "CustomerRisk",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\CustomerRisk.csv\"), [Delimiter=\",\", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", Int64.Type}, {\"CreditLimitNTD\", Int64.Type}, {\"Age\", Int64.Type}, {\"SexCode\", Int64.Type}, {\"EducationCode\", Int64.Type}, {\"MarriageCode\", Int64.Type}, {\"DefaultNextMonth\", Int64.Type}, {\"AgeBand\", type text}, {\"LimitBand\", type text}, {\"EducationGroup\", type text}, {\"RecentRepaymentCode\", Int64.Type}, {\"RecentStatusGroup\", type text}, {\"DelinquentMonths\", Int64.Type}, {\"MonthsAtLeast2Late\", Int64.Type}, {\"MaxRepaymentCode\", Int64.Type}, {\"DelinquencyBand\", type text}, {\"SeptemberBillNTD\", Int64.Type}, {\"SeptemberPaymentNTD\", Int64.Type}, {\"StatementToLimitSep\", type number}, {\"StatementRatioBand\", type text}, {\"ReviewSegmentFlag\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Customers",
+            "expression": "COUNTROWS(CustomerRisk)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Defaults",
+            "expression": "SUM(CustomerRisk[DefaultNextMonth])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Default Rate",
+            "expression": "DIVIDE([Defaults], [Customers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Average Credit Limit",
+            "expression": "AVERAGE(CustomerRisk[CreditLimitNTD])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Review Customers",
+            "expression": "CALCULATE([Customers], CustomerRisk[ReviewSegmentFlag] = 1)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Review Defaults",
+            "expression": "CALCULATE([Defaults], CustomerRisk[ReviewSegmentFlag] = 1)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Review Default Rate",
+            "expression": "DIVIDE([Review Defaults], [Review Customers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Review Share of Defaults",
+            "expression": "DIVIDE([Review Defaults], [Defaults])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Full Sample Default Rate",
+            "expression": "CALCULATE([Default Rate], REMOVEFILTERS(CustomerRisk))",
+            "formatString": "0.00%"
+          }
+        ]
+      },
+      {
+        "name": "CustomerMonthly",
+        "columns": [
+          {
+            "name": "CustomerID",
+            "dataType": "int64",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MonthStart",
+            "dataType": "dateTime",
+            "sourceColumn": "MonthStart",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM"
+          },
+          {
+            "name": "MonthLabel",
+            "dataType": "string",
+            "sourceColumn": "MonthLabel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RepaymentCode",
+            "dataType": "int64",
+            "sourceColumn": "RepaymentCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StatementNTD",
+            "dataType": "int64",
+            "sourceColumn": "StatementNTD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PaymentNTD",
+            "dataType": "int64",
+            "sourceColumn": "PaymentNTD",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DelayedFlag",
+            "dataType": "int64",
+            "sourceColumn": "DelayedFlag",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "CustomerMonthly",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\CustomerMonthly.csv\"), [Delimiter=\",\", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", Int64.Type}, {\"MonthStart\", type date}, {\"MonthLabel\", type text}, {\"RepaymentCode\", Int64.Type}, {\"StatementNTD\", Int64.Type}, {\"PaymentNTD\", Int64.Type}, {\"DelayedFlag\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Statement Amount",
+            "expression": "SUM(CustomerMonthly[StatementNTD])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Payment Amount",
+            "expression": "SUM(CustomerMonthly[PaymentNTD])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Monthly Customers",
+            "expression": "DISTINCTCOUNT(CustomerMonthly[CustomerID])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Delayed Customer Months",
+            "expression": "SUM(CustomerMonthly[DelayedFlag])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Delayed Customer Month Rate",
+            "expression": "DIVIDE([Delayed Customer Months], COUNTROWS(CustomerMonthly))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Avg Monthly Statements",
+            "expression": "DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Statement Amount]), 1000000)",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Avg Monthly Payments",
+            "expression": "DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Payment Amount]), 1000000)",
+            "formatString": "#,0.0"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Customer_to_Month",
+        "fromTable": "CustomerMonthly",
+        "fromColumn": "CustomerID",
+        "toTable": "CustomerRisk",
+        "toColumn": "CustomerID",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "DataFolder",
+        "kind": "m",
+        "expression": "\"D:\\Data Analyst\\credit-card-risk-analysis\\data\\processed\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"CustomerRisk\",\"CustomerMonthly\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

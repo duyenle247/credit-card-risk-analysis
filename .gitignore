@@ -1,0 +1,29 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Power BI local user settings and data caches
+**/.pbi/
+**/localSettings.json
+**/unappliedChanges.json
+*.abf
+*.pbit
+*.tmp
+
+# Temporary SQL load batches and local packages
+build/
+dist/
+*.zip
+
+# Local credentials and operating-system files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+desktop.ini

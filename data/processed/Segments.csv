@@ -1,0 +1,28 @@
+Dimension,Segment,Customers,Defaults,DefaultRate
+AgeBand,1. Under 30,9618,2197,0.22842586
+AgeBand,2. 30-39,11238,2276,0.20252714
+AgeBand,3. 40-49,6464,1485,0.22973391
+AgeBand,4. 50-59,2341,582,0.2486117
+AgeBand,5. 60+,339,96,0.28318584
+DelinquencyBand,1. 0 delayed months,19931,2334,0.117104
+DelinquencyBand,2. 1-2 delayed months,6325,2056,0.32505928
+DelinquencyBand,3. 3-4 delayed months,2105,1132,0.53776722
+DelinquencyBand,4. 5-6 delayed months,1639,1114,0.67968273
+EducationGroup,Graduate school,10585,2036,0.19234766
+EducationGroup,High school,4917,1237,0.25157616
+EducationGroup,Others (source code 4),123,7,0.05691056
+EducationGroup,Unclassified (0/5/6),345,26,0.07536231
+EducationGroup,University,14030,3330,0.23734853
+LimitBand,1. Below 100k,11450,3412,0.29799126
+LimitBand,2. 100k to below 300k,13433,2524,0.18789548
+LimitBand,3. 300k and above,5117,700,0.1367989
+RecentStatusGroup,1. Source code -2,2759,365,0.1322943
+RecentStatusGroup,2. Paid duly (-1),5686,954,0.16778051
+RecentStatusGroup,3. Source code 0,14737,1888,0.12811291
+RecentStatusGroup,4. Delay 1 month,3688,1252,0.33947939
+RecentStatusGroup,5. Delay 2+ months,3130,2177,0.69552715
+StatementRatioBand,1. Below 0%,590,109,0.18474576
+StatementRatioBand,2. 0% to below 30%,14202,2599,0.18300239
+StatementRatioBand,3. 30% to below 70%,5686,1365,0.24006331
+StatementRatioBand,4. 70% to 100%,7407,1927,0.2601593
+StatementRatioBand,5. Above 100%,2115,636,0.30070921
