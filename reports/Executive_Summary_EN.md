@@ -11,6 +11,9 @@ Describe how repayment history, credit limits and statement-to-limit ratios rela
 - No positive historical delay codes: 19,931 clients, 11.71% default rate. Positive codes in 5–6 periods: 1,639 clients, 67.97% rate.
 - Limits below NT$100,000: 29.80% default rate versus 13.68% for limits at least NT$300,000. This association does not establish a benefit from raising limits.
 - The exploratory review rule identifies 1,952 clients (6.51% of the sample), 1,433 defaults (21.59% of all defaults), and a 73.41% observed rate within the segment. The rule is evaluated on the same sample in which it was selected.
+- Latest code >=2 alone identifies 3,130 clients and 32.81% of all defaults at a 69.55% rate. The three-month condition removes 1,178 clients who still default at 63.16%, so the broader rule is preferable when coverage matters and the narrower one when review capacity is limited.
+- Among clients who are not late, the default rate falls from 18.30% (limit below NT$100,000) to 9.77% (at least NT$300,000). Among clients 2+ months late it is 68.72% to 70.08% in every limit band.
+- The August-to-September rise in positive delay codes (14.8% to 22.7%) coincides with a coding break: code 1 covers 3,688 clients in September and at most 28 in any earlier month. It is not interpreted as a trend.
 
 ## Suggested follow-up
 

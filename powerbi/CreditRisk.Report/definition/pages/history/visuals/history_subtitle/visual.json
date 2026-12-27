@@ -5,7 +5,7 @@
     "x": 28,
     "y": 72,
     "z": 1,
-    "width": 900,
+    "width": 920,
     "height": 42,
     "tabOrder": 748
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "180,000 client-month rows • Monthly amounts are snapshots; the outcome label is observed once per client.",
+                    "value": "Code 1 (1 month late) covers 3,688 clients in September, but at most 28 in any earlier month.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

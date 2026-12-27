@@ -4,7 +4,7 @@
   "position": {
     "x": 946,
     "y": 130,
-    "z": 6,
+    "z": 8,
     "width": 284,
     "height": 110,
     "tabOrder": 2246
@@ -93,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'AVG CREDIT LIMIT (NT$)'"
+                  "Value": "'AVERAGE CREDIT LIMIT (NT$)'"
                 }
               }
             },

@@ -1,5 +1,8 @@
 ﻿USE CreditCardRisk_UCI;
 GO
+
+-- Raw table: one row per client, same 25 columns and values as the source CSV.
+-- Nothing is cleaned here, so every later number can be traced back to the source.
 IF OBJECT_ID(N'dbo.UciCreditCardRaw',N'U') IS NULL
 CREATE TABLE dbo.UciCreditCardRaw (
     [ID] int NOT NULL PRIMARY KEY,

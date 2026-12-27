@@ -1,33 +1,35 @@
 {
-  "date_local": "2026-12-15",
+  "date_local": "2026-12-27",
   "timezone": "Asia/Saigon",
   "powerbi_desktop_native_open_and_refresh": true,
-  "report_pages_visually_reviewed": 3,
-  "model_tables": 2,
-  "dax_measures": 16,
+  "report_pages_visually_reviewed": 4,
+  "model_tables": 3,
+  "dax_measures": 26,
   "baseline_kpis_verified": {
     "customers": 30000,
     "defaults": 6636,
     "default_rate_pct": 22.12
   },
   "limit_slicer_test": {
-    "selected": "Below 100k NT$",
+    "selected": "1. Below 100k",
     "customers": 11450,
     "defaults": 3412,
     "default_rate_pct": 29.8,
     "matches_sql": true
   },
   "relationship_slicer_test": {
-    "selected": "0 delayed months",
+    "selected": "1. 0 delayed months",
     "historical_customers": 19931,
     "monthly_positive_delay_share": 0,
     "matches_sql": true
   },
   "filters_restored_to_all_before_save": true,
   "statement_payment_series_use_distinct_colors": true,
-  "final_pdf_pages": 3,
+  "final_pdf_pages": 4,
   "final_pdf_rendered_and_visually_reviewed": true,
   "pbix_zip_integrity_passed": true,
   "pbix_contains_imported_data_model": true,
-  "notes": "Final changes after filter checks were presentation-only. PDF and PBIX share the final report layout. No predictive model or intervention impact is claimed."
+  "notes": "Slicer checks were done on the refreshed project before it was saved as PBIX. The PDF was exported from the saved PBIX. No predictive model or intervention impact is claimed.",
+  "status_by_limit_chart_matches_sql": true,
+  "review_rule_table_matches_sql": true
 }

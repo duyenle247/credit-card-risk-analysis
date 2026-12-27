@@ -3,7 +3,8 @@
   "pageOrder": [
     "overview",
     "segments",
-    "history"
+    "history",
+    "rules"
   ],
   "activePageName": "overview"
 }

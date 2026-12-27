@@ -4,13 +4,13 @@
   "position": {
     "x": 648,
     "y": 264,
-    "z": 8,
+    "z": 10,
     "width": 604,
-    "height": 340,
+    "height": 380,
     "tabOrder": 3288
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "columnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -42,11 +42,27 @@
                       "Entity": "CustomerMonthly"
                     }
                   },
-                  "Property": "Delayed Customer Month Rate"
+                  "Property": "Share at Code 2+"
                 }
               },
-              "queryRef": "CustomerMonthly.Delayed Customer Month Rate",
-              "nativeQueryRef": "Delayed Customer Month Rate"
+              "queryRef": "CustomerMonthly.Share at Code 2+",
+              "nativeQueryRef": "Share at Code 2+",
+              "displayName": "Code 2+ (2+ months late)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "CustomerMonthly"
+                    }
+                  },
+                  "Property": "Share at Code 1"
+                }
+              },
+              "queryRef": "CustomerMonthly.Share at Code 1",
+              "nativeQueryRef": "Share at Code 1",
+              "displayName": "Code 1 (1 month late)"
             }
           ]
         }
@@ -136,7 +152,7 @@
       "dataPoint": [
         {
           "properties": {
-            "defaultColor": {
+            "fill": {
               "solid": {
                 "color": {
                   "expr": {
@@ -147,6 +163,27 @@
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "CustomerMonthly.Share at Code 2+"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#B7791F'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "CustomerMonthly.Share at Code 1"
           }
         }
       ],
@@ -183,7 +220,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -212,7 +249,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of clients with positive delay codes by month'"
+                  "Value": "'Share of clients with a reported delay, by month'"
                 }
               }
             },

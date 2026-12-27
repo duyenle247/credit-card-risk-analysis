@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
-  "name": "overview_scope",
+  "name": "rules_title",
   "position": {
     "x": 28,
-    "y": 690,
-    "z": 10,
-    "width": 1224,
-    "height": 44,
-    "tabOrder": 6928
+    "y": 20,
+    "z": 0,
+    "width": 920,
+    "height": 48,
+    "tabOrder": 228
   },
   "visual": {
     "visualType": "textbox",
@@ -19,12 +19,12 @@
               {
                 "textRuns": [
                   {
-                    "value": "Historical association, not a validated lending rule. Source codes -2 and 0 are retained as separate categories.",
+                    "value": "The 3-month rule leaves out clients who still default at 63%",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
-                      "fontWeight": "normal",
-                      "color": "#536579"
+                      "fontSize": "22pt",
+                      "fontWeight": "bold",
+                      "color": "#16324F"
                     }
                   }
                 ]

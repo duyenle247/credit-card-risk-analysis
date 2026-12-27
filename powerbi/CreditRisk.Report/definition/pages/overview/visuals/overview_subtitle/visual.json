@@ -5,8 +5,8 @@
     "x": 28,
     "y": 72,
     "z": 1,
-    "width": 900,
-    "height": 30,
+    "width": 920,
+    "height": 42,
     "tabOrder": 748
   },
   "visual": {
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "UCI 350 • 30,000 clients • Taiwan • Apr–Sep 2005 history • Amounts in NT$",
+                    "value": "All 30,000 clients: 69.6% default when 2+ months late, against 22.1% overall. Taiwan, 2005, amounts in NT$.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

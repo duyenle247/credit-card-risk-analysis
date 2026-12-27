@@ -4,9 +4,9 @@
   "position": {
     "x": 28,
     "y": 264,
-    "z": 7,
+    "z": 9,
     "width": 596,
-    "height": 340,
+    "height": 380,
     "tabOrder": 2668
   },
   "visual": {
@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "CustomerMonthly.Statement Amount",
-              "nativeQueryRef": "Statement Amount"
+              "nativeQueryRef": "Statement Amount",
+              "displayName": "Statements"
             },
             {
               "field": {
@@ -60,7 +61,8 @@
                 }
               },
               "queryRef": "CustomerMonthly.Payment Amount",
-              "nativeQueryRef": "Payment Amount"
+              "nativeQueryRef": "Payment Amount",
+              "displayName": "Payments"
             }
           ]
         }
@@ -247,7 +249,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Monthly statement and payment amounts (NT$)'"
+                  "Value": "'Total statements and payments by month (NT$)'"
                 }
               }
             },

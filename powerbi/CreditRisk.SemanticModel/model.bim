@@ -87,6 +87,19 @@
             "summarizeBy": "none"
           },
           {
+            "name": "RecentDelayGroup",
+            "dataType": "string",
+            "sourceColumn": "RecentDelayGroup",
+            "summarizeBy": "none",
+            "sortByColumn": "RecentDelayOrder"
+          },
+          {
+            "name": "RecentDelayOrder",
+            "dataType": "int64",
+            "sourceColumn": "RecentDelayOrder",
+            "summarizeBy": "none"
+          },
+          {
             "name": "DelinquentMonths",
             "dataType": "int64",
             "sourceColumn": "DelinquentMonths",
@@ -149,9 +162,9 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(File.Contents(DataFolder & \"\\CustomerRisk.csv\"), [Delimiter=\",\", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\CustomerRisk.csv\"), [Delimiter=\",\", Columns=23, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
-                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", Int64.Type}, {\"CreditLimitNTD\", Int64.Type}, {\"Age\", Int64.Type}, {\"SexCode\", Int64.Type}, {\"EducationCode\", Int64.Type}, {\"MarriageCode\", Int64.Type}, {\"DefaultNextMonth\", Int64.Type}, {\"AgeBand\", type text}, {\"LimitBand\", type text}, {\"EducationGroup\", type text}, {\"RecentRepaymentCode\", Int64.Type}, {\"RecentStatusGroup\", type text}, {\"DelinquentMonths\", Int64.Type}, {\"MonthsAtLeast2Late\", Int64.Type}, {\"MaxRepaymentCode\", Int64.Type}, {\"DelinquencyBand\", type text}, {\"SeptemberBillNTD\", Int64.Type}, {\"SeptemberPaymentNTD\", Int64.Type}, {\"StatementToLimitSep\", type number}, {\"StatementRatioBand\", type text}, {\"ReviewSegmentFlag\", Int64.Type}}, \"en-US\")",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", Int64.Type}, {\"CreditLimitNTD\", Int64.Type}, {\"Age\", Int64.Type}, {\"SexCode\", Int64.Type}, {\"EducationCode\", Int64.Type}, {\"MarriageCode\", Int64.Type}, {\"DefaultNextMonth\", Int64.Type}, {\"AgeBand\", type text}, {\"LimitBand\", type text}, {\"EducationGroup\", type text}, {\"RecentRepaymentCode\", Int64.Type}, {\"RecentStatusGroup\", type text}, {\"RecentDelayGroup\", type text}, {\"RecentDelayOrder\", Int64.Type}, {\"DelinquentMonths\", Int64.Type}, {\"MonthsAtLeast2Late\", Int64.Type}, {\"MaxRepaymentCode\", Int64.Type}, {\"DelinquencyBand\", type text}, {\"SeptemberBillNTD\", Int64.Type}, {\"SeptemberPaymentNTD\", Int64.Type}, {\"StatementToLimitSep\", type number}, {\"StatementRatioBand\", type text}, {\"ReviewSegmentFlag\", Int64.Type}}, \"en-US\")",
                 "in",
                 "    Typed"
               ]
@@ -197,6 +210,21 @@
           {
             "name": "Review Share of Defaults",
             "expression": "DIVIDE([Review Defaults], [Defaults])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Broad Review Customers",
+            "expression": "CALCULATE([Customers], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Broad Review Default Rate",
+            "expression": "CALCULATE([Default Rate], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Broad Review Share of Defaults",
+            "expression": "DIVIDE(CALCULATE([Defaults], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2)), [Defaults])",
             "formatString": "0.00%"
           },
           {
@@ -251,6 +279,18 @@
             "dataType": "int64",
             "sourceColumn": "DelayedFlag",
             "summarizeBy": "none"
+          },
+          {
+            "name": "Code1Flag",
+            "dataType": "int64",
+            "sourceColumn": "Code1Flag",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Code2PlusFlag",
+            "dataType": "int64",
+            "sourceColumn": "Code2PlusFlag",
+            "summarizeBy": "none"
           }
         ],
         "partitions": [
@@ -261,9 +301,9 @@
               "type": "m",
               "expression": [
                 "let",
-                "    Source = Csv.Document(File.Contents(DataFolder & \"\\CustomerMonthly.csv\"), [Delimiter=\",\", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\CustomerMonthly.csv\"), [Delimiter=\",\", Columns=9, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
                 "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
-                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", Int64.Type}, {\"MonthStart\", type date}, {\"MonthLabel\", type text}, {\"RepaymentCode\", Int64.Type}, {\"StatementNTD\", Int64.Type}, {\"PaymentNTD\", Int64.Type}, {\"DelayedFlag\", Int64.Type}}, \"en-US\")",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"CustomerID\", Int64.Type}, {\"MonthStart\", type date}, {\"MonthLabel\", type text}, {\"RepaymentCode\", Int64.Type}, {\"StatementNTD\", Int64.Type}, {\"PaymentNTD\", Int64.Type}, {\"DelayedFlag\", Int64.Type}, {\"Code1Flag\", Int64.Type}, {\"Code2PlusFlag\", Int64.Type}}, \"en-US\")",
                 "in",
                 "    Typed"
               ]
@@ -297,6 +337,16 @@
             "formatString": "0.00%"
           },
           {
+            "name": "Share at Code 1",
+            "expression": "DIVIDE(SUM(CustomerMonthly[Code1Flag]), COUNTROWS(CustomerMonthly))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Share at Code 2+",
+            "expression": "DIVIDE(SUM(CustomerMonthly[Code2PlusFlag]), COUNTROWS(CustomerMonthly))",
+            "formatString": "0.00%"
+          },
+          {
             "name": "Avg Monthly Statements",
             "expression": "DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Statement Amount]), 1000000)",
             "formatString": "#,0.0"
@@ -305,6 +355,128 @@
             "name": "Avg Monthly Payments",
             "expression": "DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Payment Amount]), 1000000)",
             "formatString": "#,0.0"
+          }
+        ]
+      },
+      {
+        "name": "ReviewRuleComparison",
+        "columns": [
+          {
+            "name": "RuleOrder",
+            "dataType": "int64",
+            "sourceColumn": "RuleOrder",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RuleLabel",
+            "dataType": "string",
+            "sourceColumn": "RuleLabel",
+            "summarizeBy": "none",
+            "sortByColumn": "RuleOrder"
+          },
+          {
+            "name": "MinRecentCode",
+            "dataType": "int64",
+            "sourceColumn": "MinRecentCode",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MinDelayedMonths",
+            "dataType": "int64",
+            "sourceColumn": "MinDelayedMonths",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Customers",
+            "dataType": "int64",
+            "sourceColumn": "Customers",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CustomerShare",
+            "dataType": "double",
+            "sourceColumn": "CustomerShare",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Defaults",
+            "dataType": "int64",
+            "sourceColumn": "Defaults",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DefaultRate",
+            "dataType": "double",
+            "sourceColumn": "DefaultRate",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ShareOfDefaults",
+            "dataType": "double",
+            "sourceColumn": "ShareOfDefaults",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ExcludedCustomers",
+            "dataType": "int64",
+            "sourceColumn": "ExcludedCustomers",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ExcludedDefaults",
+            "dataType": "int64",
+            "sourceColumn": "ExcludedDefaults",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ExcludedDefaultRate",
+            "dataType": "double",
+            "sourceColumn": "ExcludedDefaultRate",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "ReviewRuleComparison",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(DataFolder & \"\\ReviewRuleComparison.csv\"), [Delimiter=\",\", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"RuleOrder\", Int64.Type}, {\"RuleLabel\", type text}, {\"MinRecentCode\", Int64.Type}, {\"MinDelayedMonths\", Int64.Type}, {\"Customers\", Int64.Type}, {\"CustomerShare\", type number}, {\"Defaults\", Int64.Type}, {\"DefaultRate\", type number}, {\"ShareOfDefaults\", type number}, {\"ExcludedCustomers\", Int64.Type}, {\"ExcludedDefaults\", Int64.Type}, {\"ExcludedDefaultRate\", type number}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Rule Clients",
+            "expression": "SELECTEDVALUE(ReviewRuleComparison[Customers])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Rule Default Rate",
+            "expression": "SELECTEDVALUE(ReviewRuleComparison[DefaultRate])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Rule Share of Defaults",
+            "expression": "SELECTEDVALUE(ReviewRuleComparison[ShareOfDefaults])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Excluded Clients",
+            "expression": "SELECTEDVALUE(ReviewRuleComparison[ExcludedCustomers])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Excluded Default Rate",
+            "expression": "SELECTEDVALUE(ReviewRuleComparison[ExcludedDefaultRate])",
+            "formatString": "0.0%"
           }
         ]
       }
@@ -323,13 +495,13 @@
       {
         "name": "DataFolder",
         "kind": "m",
-        "expression": "\"D:\\Data Analyst\\credit-card-risk-analysis\\data\\processed\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+        "expression": "\"D:\\Data Analyst\\credit-card-risk-analysis-v2\\data\\processed\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
       }
     ],
     "annotations": [
       {
         "name": "PBI_QueryOrder",
-        "value": "[\"CustomerRisk\",\"CustomerMonthly\"]"
+        "value": "[\"CustomerRisk\",\"CustomerMonthly\",\"ReviewRuleComparison\"]"
       },
       {
         "name": "__PBI_TimeIntelligenceEnabled",

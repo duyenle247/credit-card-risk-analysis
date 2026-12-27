@@ -16,9 +16,9 @@ EducationGroup,University,14030,3330,0.23734853
 LimitBand,1. Below 100k,11450,3412,0.29799126
 LimitBand,2. 100k to below 300k,13433,2524,0.18789548
 LimitBand,3. 300k and above,5117,700,0.1367989
-RecentStatusGroup,1. Source code -2,2759,365,0.1322943
-RecentStatusGroup,2. Paid duly (-1),5686,954,0.16778051
-RecentStatusGroup,3. Source code 0,14737,1888,0.12811291
+RecentStatusGroup,1. No delay (code -2),2759,365,0.1322943
+RecentStatusGroup,2. Paid on time (-1),5686,954,0.16778051
+RecentStatusGroup,3. No delay (code 0),14737,1888,0.12811291
 RecentStatusGroup,4. Delay 1 month,3688,1252,0.33947939
 RecentStatusGroup,5. Delay 2+ months,3130,2177,0.69552715
 StatementRatioBand,1. Below 0%,590,109,0.18474576

@@ -2,7 +2,7 @@
 
 ## 1. Review the saved outputs
 
-Open `powerbi/Credit_Card_Risk.pbix` in Power BI Desktop to inspect the saved imported data. The three-page PDF in `reports/` does not need Power BI. Screenshots are available on the repository home page.
+Open `powerbi/Credit_Card_Risk.pbix` in Power BI Desktop to inspect the saved imported data. The PDF in `reports/` does not need Power BI. Screenshots are available on the repository home page.
 
 ## 2. Prepare Python
 
@@ -33,7 +33,7 @@ The script uses Windows authentication, encryption and trust of the local server
 python scripts/run_analysis.py --server "lpc:.\SQLEXPRESS"
 ```
 
-It reads `data/raw/credit_card_clients.csv`, creates the dedicated database/table if missing, loads an empty raw table in a transaction, reconciles numeric totals, creates the three V1 views, exports four CSV files and writes `reports/Validation_and_Results.json`. Existing raw data is not deleted; an unexpected size or totals stops the pipeline. The generated loading SQL is temporary and stays in ignored `build/`.
+It reads `data/raw/credit_card_clients.csv`, creates the dedicated database/table if missing, loads an empty raw table in a transaction, reconciles numeric totals, creates the five V1 views, exports six CSV files and writes `reports/Validation_and_Results.json`. Existing raw data is not deleted; an unexpected size or totals stops the pipeline. The generated loading SQL is temporary and stays in ignored `build/`.
 
 SQL objects:
 
@@ -43,6 +43,8 @@ SQL objects:
 | dbo.vw_CustomerRisk_V1 | One client with descriptive features |
 | dbo.vw_Monthly_V1 | One client-month |
 | dbo.vw_Segments_V1 | One segment within one analysis dimension |
+| dbo.vw_ReviewRuleComparison_V1 | One review rule (12 threshold combinations) |
+| dbo.vw_StatusByLimit_V1 | One repayment status and credit limit combination |
 
 The readable SQL files in `sql/` contain the table, views, analysis and checks. When inspecting manually in SSMS, create the database first; the pipeline handles loading. View scripts use `CREATE OR ALTER`; the final analysis and quality-check scripts are read-only.
 
@@ -60,7 +62,7 @@ The builder overwrites its generated PBIP report/model definitions. Save separat
 
 Rerun the builder from the new checkout, or update **Transform data → Manage parameters → DataFolder** in the editable PBIP model to the absolute path of `data/processed`.
 
-The checked-in PBIX is the original saved snapshot. Its original queries reference the analysis folder used when that snapshot was created and do not contain the new PBIP `DataFolder` parameter. To refresh that PBIX directly, change the source paths of its two Power Query tables to this checkout's `CustomerRisk.csv` and `CustomerMonthly.csv`. The PBIP + builder route is the recommended refreshable workflow.
+The checked-in PBIX is a saved snapshot of the PBIP project, with imported data. Its `DataFolder` parameter points to the folder used when it was saved. To refresh that PBIX directly, set `DataFolder` to this checkout's `data/processed` folder. The PBIP + builder route is the recommended refreshable workflow.
 
 ### Refresh order
 
@@ -72,4 +74,4 @@ SQL edits → rerun `run_analysis.py` → CSV extracts updated → Refresh in Po
 python scripts/validate_outputs.py --write-report
 ```
 
-Expected: 30,000 distinct clients, 6,636 defaults, 22.12% overall default rate, 180,000 unique customer-month keys, six monthly reconciliations and 1,952 clients in the review segment. The validator compares individual monthly values with their source columns, not only portfolio totals.
+Expected: 30,000 distinct clients, 6,636 defaults, 22.12% overall default rate, 180,000 unique customer-month keys, six monthly reconciliations, 1,952 clients in the review segment and 12 compared rules. The validator compares individual monthly values with their source columns, not only portfolio totals.

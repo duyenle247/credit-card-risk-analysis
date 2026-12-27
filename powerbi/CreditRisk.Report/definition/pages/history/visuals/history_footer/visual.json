@@ -3,11 +3,11 @@
   "name": "history_footer",
   "position": {
     "x": 28,
-    "y": 753,
-    "z": 11,
+    "y": 726,
+    "z": 3,
     "width": 1224,
-    "height": 30,
-    "tabOrder": 7558
+    "height": 48,
+    "tabOrder": 7288
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Do not sum six monthly balances and call the result current exposure. Historical monthly default rates are unavailable in this dataset.",
+                    "value": "Monthly amounts are snapshots: do not add them up as current debt, and do not read payments / statements as a recovery rate.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "fontWeight": "normal",
                       "color": "#536579"
                     }

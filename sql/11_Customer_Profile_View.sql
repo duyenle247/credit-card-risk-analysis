@@ -1,6 +1,10 @@
 ﻿USE CreditCardRisk_UCI;
 GO
 
+-- Customer profile: one row per client (30,000 rows). Main table of the Power BI model.
+-- CROSS APPLY (VALUES ...) turns the six repayment columns into rows to count delayed months per client.
+-- Codes above 0 count as delayed. Codes -2 and 0 are not explained by the source, so the label keeps the code.
+-- NULLIF avoids division by zero when a credit limit is 0.
 CREATE OR ALTER VIEW dbo.vw_CustomerRisk_V1 AS
 WITH base AS (
  SELECT r.*, d.DelinquentMonths, d.MonthsAtLeast2Late, d.MaxRepaymentCode,
@@ -22,8 +26,10 @@ SELECT ID AS CustomerID, LIMIT_BAL AS CreditLimitNTD, AGE AS Age,
       WHEN 3 THEN 'High school' WHEN 4 THEN 'Others (source code 4)' ELSE 'Unclassified (0/5/6)' END AS EducationGroup,
  PAY_0 AS RecentRepaymentCode,
  CASE WHEN PAY_0>=2 THEN '5. Delay 2+ months' WHEN PAY_0=1 THEN '4. Delay 1 month'
-      WHEN PAY_0=0 THEN '3. Source code 0' WHEN PAY_0=-1 THEN '2. Paid duly (-1)'
-      WHEN PAY_0=-2 THEN '1. Source code -2' ELSE '6. Other code' END AS RecentStatusGroup,
+      WHEN PAY_0=0 THEN '3. No delay (code 0)' WHEN PAY_0=-1 THEN '2. Paid on time (-1)'
+      WHEN PAY_0=-2 THEN '1. No delay (code -2)' ELSE '6. Other code' END AS RecentStatusGroup,
+ CASE WHEN PAY_0>=2 THEN '2+ months late' WHEN PAY_0=1 THEN '1 month late' ELSE 'Not late' END AS RecentDelayGroup,
+ CASE WHEN PAY_0>=2 THEN 2 WHEN PAY_0=1 THEN 1 ELSE 0 END AS RecentDelayOrder,
  DelinquentMonths, MonthsAtLeast2Late, MaxRepaymentCode,
  CASE WHEN DelinquentMonths=0 THEN '1. 0 delayed months'
       WHEN DelinquentMonths<=2 THEN '2. 1-2 delayed months'

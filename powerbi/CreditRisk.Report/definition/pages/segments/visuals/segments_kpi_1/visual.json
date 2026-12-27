@@ -4,7 +4,7 @@
   "position": {
     "x": 334,
     "y": 130,
-    "z": 4,
+    "z": 6,
     "width": 284,
     "height": 110,
     "tabOrder": 1634
@@ -23,11 +23,11 @@
                       "Entity": "CustomerRisk"
                     }
                   },
-                  "Property": "Review Default Rate"
+                  "Property": "Broad Review Default Rate"
                 }
               },
-              "queryRef": "CustomerRisk.Review Default Rate",
-              "nativeQueryRef": "Review Default Rate"
+              "queryRef": "CustomerRisk.Broad Review Default Rate",
+              "nativeQueryRef": "Broad Review Default Rate"
             }
           ]
         }
@@ -93,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'REVIEW SEGMENT DEFAULT RATE'"
+                  "Value": "'THEIR DEFAULT RATE'"
                 }
               }
             },

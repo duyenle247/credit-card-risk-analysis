@@ -4,7 +4,7 @@
   "position": {
     "x": 334,
     "y": 130,
-    "z": 4,
+    "z": 6,
     "width": 284,
     "height": 110,
     "tabOrder": 1634
@@ -93,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'NEXT-MONTH DEFAULTS'"
+                  "Value": "'DEFAULTS NEXT MONTH'"
                 }
               }
             },
