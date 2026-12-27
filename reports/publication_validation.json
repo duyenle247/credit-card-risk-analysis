@@ -12,6 +12,8 @@
     "monthly_value_reconciliation": "All 180,000 repayment codes, statements and payments match the source columns.",
     "customer_features_and_rule_match_source": true,
     "segmentation_dimensions_checked": 6,
+    "status_by_limit_groups": 9,
+    "review_rules_compared": 12,
     "review_clients": 1952,
     "review_defaults": 1433,
     "delayed_customer_months": 25026

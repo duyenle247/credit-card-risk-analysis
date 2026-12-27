@@ -1,74 +1,111 @@
-# Phân tích rủi ro tín dụng thẻ
+# Phân tích rủi ro thẻ tín dụng
 
-**Dự án cá nhân | SQL Server · Power BI · Python**
+**SQL Server · Power BI · Python** | Dự án phân tích dữ liệu cá nhân | [English](README.md)
 
-[English README](README.md) · [Dashboard Power BI](powerbi/Credit_Card_Risk.pbix) · [Dashboard PDF](reports/Credit_Card_Risk_Dashboard.pdf) · [Báo cáo tiếng Việt](reports/Executive_Summary_VI.md)
+Bộ phận rủi ro nên xem xét nhóm khách hàng thẻ tín dụng nào trước? Dự án phân tích **30.000 khách hàng** với sáu tháng lịch sử thanh toán để tìm các nhóm có tỷ lệ default tháng tiếp theo cao nhất, đồng thời so sánh 12 quy tắc chọn khách hàng cần xem xét.
 
-## Mục tiêu
+**[Dashboard PDF](reports/Credit_Card_Risk_Dashboard.pdf)** · [File Power BI](powerbi/Credit_Card_Risk.pbix) · [SQL](sql) · [DAX measures](powerbi/Measures.dax) · [Báo cáo kết quả](reports/Executive_Summary_VI.md)
 
-Phân tích 30.000 khách hàng thẻ tín dụng để tìm hiểu mối liên hệ giữa lịch sử trả chậm, hạn mức, số tiền sao kê và nhãn default tháng tiếp theo. Xem cả tỷ lệ lẫn quy mô của từng nhóm để xác định các giả thuyết cần kiểm chứng thêm.
+![Dashboard trang 1: khách chậm từ 2 tháng default gấp 3 lần trung bình](reports/screenshots/overview.png)
 
-![Trang tổng quan](reports/screenshots/overview.png)
+## Ba kết quả chính
 
-## Kết quả chính
+1. **Khách hàng chậm từ 2 tháng có tỷ lệ default gấp ba lần trung bình.** Tỷ lệ của nhóm này là 69,55%, so với 22,12% toàn mẫu. Nhóm chỉ chiếm 10,4% khách hàng nhưng chiếm 32,8% tổng số default.
+2. **Tình trạng trả chậm quan trọng hơn hạn mức.** Khi đã chậm từ 2 tháng, khoảng 70% khách hàng default ở mọi hạn mức. Hạn mức chỉ giúp phân biệt rủi ro khi khách chậm ít hơn: ở nhóm không chậm, tỷ lệ giảm từ 18,3% (hạn mức thấp) xuống 9,8% (hạn mức cao).
+3. **Không nên đọc mức tăng trả chậm trong tháng 9 là xu hướng.** Tỷ lệ khách trả chậm có vẻ tăng từ 14,8% lên 22,7%, nhưng cách mã hóa có vẻ đã khác đi từ tháng đó. Mã 1 (chậm một tháng) có 3.688 khách trong tháng 9, trong khi mỗi tháng trước có nhiều nhất 28 khách.
 
-| Nhóm | Khách hàng | Default | Tỷ lệ default |
+**Đề xuất:** ưu tiên xem xét 3.130 khách hàng chậm từ 2 tháng. Nếu thêm điều kiện "chậm ít nhất 3 tháng", danh sách còn 1.952 khách, nhưng 1.178 khách bị loại ra vẫn default tới 63,2%. Chỉ nên dùng quy tắc hẹp khi đội ngũ xem xét được khoảng 2.000 khách.
+
+> Đây là các mối liên hệ trong một mẫu lịch sử (Đài Loan, 2005). Chúng không chứng minh quan hệ nhân quả, và các quy tắc chưa được kiểm định trên dữ liệu mới.
+
+## Dashboard
+
+Báo cáo Power BI có bốn trang và 26 DAX measures. Tiêu đề mỗi trang nêu kết luận chính.
+
+| Trang | Câu hỏi được trả lời |
+|---|---|
+| 1. Tổng quan | Bao nhiêu khách hàng default, nhóm nào nổi bật? |
+| 2. Phân khúc rủi ro | Khi khách đã trả chậm, hạn mức còn quan trọng không? |
+| 3. Lịch sử thanh toán | Sao kê, thanh toán và trả chậm thay đổi thế nào theo tháng? |
+| 4. So sánh quy tắc | Nên xem xét khách hàng nào, và mỗi quy tắc bỏ sót ai? |
+
+![Dashboard trang 2: khi chậm từ 2 tháng, default khoảng 70% ở mọi hạn mức](reports/screenshots/risk-segments.png)
+
+<details>
+<summary>Xem trang 3 và 4</summary>
+
+![Dashboard trang 3: mức tăng tháng 9 trùng với thay đổi cách mã hóa](reports/screenshots/payment-history.png)
+
+![Dashboard trang 4: quy tắc 3 tháng loại ra nhóm vẫn default 63%](reports/screenshots/review-rules.png)
+
+</details>
+
+## Kết quả chi tiết
+
+**Tỷ lệ default theo tình trạng trả chậm và hạn mức** ([dữ liệu](data/processed/StatusByLimit.csv))
+
+| Tình trạng gần nhất | Dưới NT$100k | NT$100k đến dưới 300k | Từ NT$300k |
 |---|---:|---:|---:|
-| Toàn mẫu | 30.000 | 6.636 | 22,12% |
-| Mã trả chậm gần nhất từ 2 trở lên | 3.130 | 2.177 | 69,55% |
-| Không có mã dương trong sáu kỳ | 19.931 | 2.334 | 11,71% |
-| Có mã dương trong 5–6 kỳ | 1.639 | 1.114 | 67,97% |
-| Hạn mức dưới NT$100.000 | 11.450 | 3.412 | 29,80% |
-| Hạn mức từ NT$300.000 | 5.117 | 700 | 13,68% |
+| Không chậm | 18,30% | 12,20% | 9,77% |
+| Chậm 1 tháng | 40,48% | 29,12% | 27,91% |
+| **Chậm từ 2 tháng** | **70,08%** | **68,72%** | **69,27%** |
 
-Phân khúc review kết hợp mã kỳ gần nhất >=2 và ít nhất ba kỳ mang mã trả chậm dương. Nhóm này có 1.952 khách hàng, gồm 1.433 default: tỷ lệ trong nhóm 73,41%, chiếm 6,51% khách hàng và 21,59% tổng số default. Quy tắc được chọn và xem xét trên cùng mẫu; đây chưa phải kết quả dự báo ngoài mẫu.
+Nhóm chậm từ 2 tháng có hạn mức cao nhất chỉ gồm 179 khách hàng, nên tỷ lệ kém chính xác hơn.
 
-## Sản phẩm trong repository
+**So sánh các quy tắc** ([đủ 12 quy tắc](data/processed/ReviewRuleComparison.csv))
 
-- SQL tạo bảng gốc, ba view phân tích, câu truy vấn kết quả và kiểm tra dữ liệu.
-- Bảng khách hàng 30.000 dòng và lịch sử 180.000 dòng khách hàng–tháng.
-- Dashboard Power BI ba trang, mô hình hai bảng, 16 DAX measures; bản PBIX có dữ liệu để xem ngay.
-- PDF, ảnh dashboard, báo cáo kết quả và bằng chứng kiểm tra.
-- Script chạy lại quy trình và tạo lại dự án Power BI theo thư mục checkout.
+| Quy tắc | Khách hàng | Tỷ lệ default | Tỷ trọng trong tổng số default |
+|---|---:|---:|---:|
+| Chậm từ 1 tháng | 6.818 | 50,29% | 51,67% |
+| **Chậm từ 2 tháng** | **3.130** | **69,55%** | **32,81%** |
+| Chậm từ 2 tháng, và trả chậm ít nhất 3 trong 6 tháng | 1.952 | 73,41% | 21,59% |
+| Chậm từ 3 tháng | 463 | 71,92% | 5,02% |
 
-## Cách xem và chạy lại
+## Cách thực hiện
 
-1. Tải [PBIX](powerbi/Credit_Card_Risk.pbix), mở bằng Power BI Desktop để xem bản đã lưu; không cần SQL Server để xem dữ liệu snapshot.
-2. Có thể xem [PDF](reports/Credit_Card_Risk_Dashboard.pdf) trực tiếp để đọc nhanh ba trang.
-3. Đọc [hướng dẫn chạy lại](docs/REPRODUCE.md). Lệnh cơ bản sau khi cài pandas là:
-
-```powershell
-python scripts/validate_outputs.py
-python scripts/run_analysis.py --server "lpc:.\SQLEXPRESS"
-python scripts/build_powerbi_project.py
+```text
+CSV từ UCI → bảng SQL Server → 5 view SQL → CSV đã kiểm tra → Power BI
 ```
 
-4. Mở `powerbi/Credit_Card_Risk.pbip` và Refresh. Script đặt tham số Power Query `DataFolder` theo đường dẫn checkout hiện tại. Nếu chuyển thư mục, chạy lại builder hoặc sửa tham số đó.
+- **SQL Server:** làm sạch và chuyển dữ liệu thành 180.000 dòng khách hàng–tháng, dùng CTE, `CASE`, `CROSS APPLY` và các window function `LAG`, `FIRST_VALUE`, `ROW_NUMBER`.
+- **Python:** nạp dữ liệu, chạy SQL, xuất kết quả và đối chiếu với file nguồn.
+- **Power BI:** mô hình một–nhiều từ khách hàng sang lịch sử tháng, kèm một bảng riêng cho các quy tắc.
 
-Power BI đọc CSV xuất từ SQL, không phải DirectQuery. Khi cập nhật logic SQL, cần chạy lại pipeline để xuất CSV, sau đó Refresh Power BI.
+**Kiểm tra dữ liệu:** tổng của cả 25 cột nguồn khớp giữa CSV và SQL Server, mỗi cặp khách hàng–tháng là duy nhất, và mọi phân khúc đều cộng về 30.000 khách hàng và 6.636 default. Không xóa dòng dữ liệu nào. Các giá trị bất thường, ví dụ 590 sao kê tháng 9 âm, được giữ lại và ghi chú. Xem [phương pháp](docs/METHODOLOGY.md) (tiếng Anh) và [kết quả kiểm tra](reports/publication_validation.json).
 
-## Hiểu mô hình và chỉ số
+## Xem và chạy lại
 
-`CustomerRisk[CustomerID]` là phía 1; `CustomerMonthly[CustomerID]` là phía nhiều. Bộ lọc đi từ khách hàng sang lịch sử tháng.
+**Xem báo cáo:** mở [PDF](reports/Credit_Card_Risk_Dashboard.pdf), hoặc tải [PBIX](powerbi/Credit_Card_Risk.pbix) và mở bằng Power BI Desktop. File đã có sẵn dữ liệu nên không cần SQL Server.
 
-- Default rate: số khách hàng có nhãn 1 / số khách hàng trong cùng phạm vi lọc.
-- Số tháng trả chậm trong dự án: số kỳ có mã dương; không phải tổng các mã và không khẳng định các kỳ liên tiếp.
-- Tỷ lệ khách hàng–tháng có mã trả chậm dương là 13,90%; đây là chỉ số khác với default rate 22,12%.
-- Mỗi khách hàng chỉ có một nhãn kết quả tương lai, nên không dựng default rate cho từng tháng lịch sử.
+**Kiểm tra số liệu** (chỉ cần Python, chạy trong PowerShell):
 
-## Dữ liệu và quyết định xử lý
+```powershell
+git clone https://github.com/duyenle247/credit-card-risk-analysis.git
+cd credit-card-risk-analysis
+python -m pip install -r requirements.txt
+python scripts/validate_outputs.py
+```
 
-Nguồn [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients), Yeh, I. (2009), DOI 10.24432/C55S3H, giấy phép CC BY 4.0. Dữ liệu tại Đài Loan, lịch sử tháng 4–9/2005; số tiền NT$ (TWD), không phải VND.
+**Chạy lại toàn bộ:** cần Windows, SQL Server, sqlcmd và Power BI Desktop. Làm theo [hướng dẫn chạy lại](docs/REPRODUCE.md) (tiếng Anh).
 
-Giữ toàn bộ 30.000 ID. Không xóa 35 dòng trùng đặc điểm nhưng khác ID; giữ số tiền sao kê âm và tỷ lệ trên hạn mức để kiểm tra. Mã học vấn chưa rõ được phân loại riêng. Mã thanh toán -2 và 0 được giữ nguyên, chưa tự diễn giải thành số tháng chậm âm. Xem [từ điển dữ liệu](docs/data-dictionary.vi.md) và [phương pháp](docs/METHODOLOGY.md).
+## Cấu trúc thư mục
+
+```text
+data/      CSV nguồn và dữ liệu xuất từ SQL
+sql/       Bảng, view, truy vấn phân tích và kiểm tra chất lượng
+powerbi/   Báo cáo PBIX, dự án PBIP chỉnh sửa được và DAX measures
+reports/   Dashboard PDF, ảnh chụp và báo cáo kết quả
+scripts/   Quy trình SQL, script tạo Power BI và kiểm tra kết quả
+docs/      Phương pháp, từ điển dữ liệu và hướng dẫn chạy lại
+```
 
 ## Giới hạn
 
-Đây là phân tích mô tả trên dữ liệu lịch sử, chưa có mô hình machine learning, kiểm định ngoài mẫu hoặc bằng chứng giảm tổn thất. Không suy ra rằng tăng hạn mức sẽ làm giảm default. Nhãn default không tự động tương đương nợ xấu theo quy định Việt Nam. Không có dữ liệu đủ để tuyên bố tiết kiệm chi phí, tính tổn thất thực tế hoặc hiệu quả can thiệp.
+- Dữ liệu tại Đài Loan năm 2005, không đại diện cho ngân hàng Việt Nam hiện nay. Số tiền tính bằng NT$ (TWD). Nhãn default không đồng nghĩa với nợ xấu theo quy định Việt Nam.
+- Các quy tắc được chọn và đánh giá trên cùng một mẫu. Bước tiếp theo là kiểm định trên một nhóm khách hàng ở giai đoạn sau.
+- Mỗi khách hàng chỉ có một nhãn default, nên không tính được tỷ lệ default cho từng tháng lịch sử.
+- Nguồn không giải thích đầy đủ mã thanh toán `-2` và `0`. Hai mã này được giữ thành nhóm riêng; "không chậm" nghĩa là không ghi nhận trả chậm. Xem [từ điển dữ liệu](docs/data-dictionary.vi.md).
 
-## Đọc thêm
+## Nguồn dữ liệu
 
-- [Báo cáo tiếng Việt](reports/Executive_Summary_VI.md)
-- [Tổng kết tiếng Anh](reports/Executive_Summary_EN.md)
-- [Công thức DAX](powerbi/Measures.dax)
-- [Điều kiện sử dụng dữ liệu](DATA_LICENSE.md)
+Yeh, I. (2009). [Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C55S3H](https://doi.org/10.24432/C55S3H). Giấy phép CC BY 4.0; xem [DATA_LICENSE.md](DATA_LICENSE.md).

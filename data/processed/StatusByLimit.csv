@@ -1,0 +1,10 @@
+RecentDelayOrder,RecentDelayGroup,LimitBand,Customers,Defaults,DefaultRate,GapToLowestLimitPts
+0,Not late,1. Below 100k,7979,1460,0.18298032,0.0
+0,Not late,2. 100k to below 300k,10781,1315,0.12197384,-6.1
+0,Not late,3. 300k and above,4422,432,0.09769335,-8.53
+1,1 month late,1. Below 100k,1623,657,0.40480591,0.0
+1,1 month late,2. 100k to below 300k,1549,451,0.29115558,-11.37
+1,1 month late,3. 300k and above,516,144,0.27906977,-12.57
+2,2+ months late,1. Below 100k,1848,1295,0.70075758,0.0
+2,2+ months late,2. 100k to below 300k,1103,758,0.68721668,-1.35
+2,2+ months late,3. 300k and above,179,124,0.69273743,-0.8

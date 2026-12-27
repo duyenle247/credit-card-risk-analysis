@@ -1,196 +1,142 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
-  "name": "segments_frequency",
+  "name": "rules_table",
   "position": {
     "x": 28,
     "y": 264,
-    "z": 7,
-    "width": 596,
-    "height": 340,
+    "z": 8,
+    "width": 740,
+    "height": 380,
     "tabOrder": 2668
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "CustomerRisk"
+                      "Entity": "ReviewRuleComparison"
                     }
                   },
-                  "Property": "DelinquencyBand"
+                  "Property": "RuleLabel"
                 }
               },
-              "queryRef": "CustomerRisk.DelinquencyBand",
-              "nativeQueryRef": "DelinquencyBand",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+              "queryRef": "ReviewRuleComparison.RuleLabel",
+              "nativeQueryRef": "RuleLabel",
+              "displayName": "Rule"
+            },
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "CustomerRisk"
+                      "Entity": "ReviewRuleComparison"
                     }
                   },
-                  "Property": "Default Rate"
+                  "Property": "Rule Clients"
                 }
               },
-              "queryRef": "CustomerRisk.Default Rate",
-              "nativeQueryRef": "Default Rate"
+              "queryRef": "ReviewRuleComparison.Rule Clients",
+              "nativeQueryRef": "Rule Clients",
+              "displayName": "Clients"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ReviewRuleComparison"
+                    }
+                  },
+                  "Property": "Rule Default Rate"
+                }
+              },
+              "queryRef": "ReviewRuleComparison.Rule Default Rate",
+              "nativeQueryRef": "Rule Default Rate",
+              "displayName": "Default rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ReviewRuleComparison"
+                    }
+                  },
+                  "Property": "Rule Share of Defaults"
+                }
+              },
+              "queryRef": "ReviewRuleComparison.Rule Share of Defaults",
+              "nativeQueryRef": "Rule Share of Defaults",
+              "displayName": "Share of defaults"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ReviewRuleComparison"
+                    }
+                  },
+                  "Property": "Excluded Clients"
+                }
+              },
+              "queryRef": "ReviewRuleComparison.Excluded Clients",
+              "nativeQueryRef": "Excluded Clients",
+              "displayName": "Excluded clients"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ReviewRuleComparison"
+                    }
+                  },
+                  "Property": "Excluded Default Rate"
+                }
+              },
+              "queryRef": "ReviewRuleComparison.Excluded Default Rate",
+              "nativeQueryRef": "Excluded Default Rate",
+              "displayName": "Excluded default rate"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "CustomerRisk"
-                  }
-                },
-                "Property": "DelinquencyBand"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
-        "isDefaultSort": true
       }
     },
     "objects": {
-      "categoryAxis": [
+      "grid": [
         {
           "properties": {
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#536579'"
-                    }
-                  }
-                }
-              }
-            },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "valueAxis": [
-        {
-          "properties": {
-            "fontSize": {
+            "textSize": {
               "expr": {
                 "Literal": {
                   "Value": "10D"
                 }
               }
             },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#536579'"
-                    }
-                  }
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "3D"
                 }
               }
-            },
-            "showAxisTitle": {
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "dataPoint": [
-        {
-          "properties": {
-            "defaultColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#087F8C'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "labels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "11D"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Top'"
                 }
               }
             }
@@ -212,7 +158,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Default rate by number of delayed months'"
+                  "Value": "'Size and default rate of each rule, and who it leaves out'"
                 }
               }
             },

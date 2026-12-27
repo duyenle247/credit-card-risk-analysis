@@ -4,7 +4,7 @@
   "position": {
     "x": 28,
     "y": 130,
-    "z": 3,
+    "z": 5,
     "width": 284,
     "height": 110,
     "tabOrder": 1328
@@ -93,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'CLIENTS IN HISTORY'"
+                  "Value": "'CLIENTS'"
                 }
               }
             },

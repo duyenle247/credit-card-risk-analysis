@@ -23,6 +23,15 @@ Review Default Rate = DIVIDE([Review Defaults], [Review Customers])
 Review Share of Defaults = DIVIDE([Review Defaults], [Defaults])
 // Format: 0.00%
 
+Broad Review Customers = CALCULATE([Customers], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2))
+// Format: #,0
+
+Broad Review Default Rate = CALCULATE([Default Rate], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2))
+// Format: 0.00%
+
+Broad Review Share of Defaults = DIVIDE(CALCULATE([Defaults], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2)), [Defaults])
+// Format: 0.00%
+
 Full Sample Default Rate = CALCULATE([Default Rate], REMOVEFILTERS(CustomerRisk))
 // Format: 0.00%
 
@@ -42,8 +51,30 @@ Delayed Customer Months = SUM(CustomerMonthly[DelayedFlag])
 Delayed Customer Month Rate = DIVIDE([Delayed Customer Months], COUNTROWS(CustomerMonthly))
 // Format: 0.00%
 
+Share at Code 1 = DIVIDE(SUM(CustomerMonthly[Code1Flag]), COUNTROWS(CustomerMonthly))
+// Format: 0.00%
+
+Share at Code 2+ = DIVIDE(SUM(CustomerMonthly[Code2PlusFlag]), COUNTROWS(CustomerMonthly))
+// Format: 0.00%
+
 Avg Monthly Statements = DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Statement Amount]), 1000000)
 // Format: #,0.0
 
 Avg Monthly Payments = DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Payment Amount]), 1000000)
 // Format: #,0.0
+
+// Table: ReviewRuleComparison
+Rule Clients = SELECTEDVALUE(ReviewRuleComparison[Customers])
+// Format: #,0
+
+Rule Default Rate = SELECTEDVALUE(ReviewRuleComparison[DefaultRate])
+// Format: 0.0%
+
+Rule Share of Defaults = SELECTEDVALUE(ReviewRuleComparison[ShareOfDefaults])
+// Format: 0.0%
+
+Excluded Clients = SELECTEDVALUE(ReviewRuleComparison[ExcludedCustomers])
+// Format: #,0
+
+Excluded Default Rate = SELECTEDVALUE(ReviewRuleComparison[ExcludedDefaultRate])
+// Format: 0.0%

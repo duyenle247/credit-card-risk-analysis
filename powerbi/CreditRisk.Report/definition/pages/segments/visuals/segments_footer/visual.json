@@ -3,11 +3,11 @@
   "name": "segments_footer",
   "position": {
     "x": 28,
-    "y": 753,
-    "z": 11,
+    "y": 726,
+    "z": 3,
     "width": 1224,
-    "height": 30,
-    "tabOrder": 7558
+    "height": 48,
+    "tabOrder": 7288
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "No observed revenue, realized loss or intervention outcome is available. No claim of reduced defaults or financial savings.",
+                    "value": "Late = latest repayment code above 0. Association only: it does not show that raising a limit would lower default.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "fontWeight": "normal",
                       "color": "#536579"
                     }

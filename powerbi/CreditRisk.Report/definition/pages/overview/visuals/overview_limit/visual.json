@@ -4,9 +4,9 @@
   "position": {
     "x": 648,
     "y": 264,
-    "z": 8,
+    "z": 10,
     "width": 604,
-    "height": 340,
+    "height": 380,
     "tabOrder": 3288
   },
   "visual": {
@@ -96,6 +96,13 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "40L"
                 }
               }
             }
@@ -212,7 +219,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Default rate by credit limit band (NT$)'"
+                  "Value": "'Default rate by credit limit (NT$)'"
                 }
               }
             },

@@ -1,133 +1,113 @@
 # Credit Card Risk Analysis
 
-**SQL Server · Power BI · Python | Personal data analytics project**
+**SQL Server · Power BI · Python** | Personal data analytics project | [Tiếng Việt](README.vi.md)
 
-[Tiếng Việt](README.vi.md) · [Power BI report](powerbi/Credit_Card_Risk.pbix) · [Dashboard PDF](reports/Credit_Card_Risk_Dashboard.pdf) · [SQL](sql) · [DAX measures](powerbi/Measures.dax)
+Which credit-card clients should a risk team review first? This project analyses **30,000 clients** and six months of repayment history to find the groups with the highest next-month default rates, and compares 12 possible review rules.
 
-An analysis of **30,000 credit-card clients** that examines how repayment history, credit limits and statement-to-limit ratios relate to next-month default. The workflow reshapes six months of history into **180,000 customer-month observations** and presents the results in a three-page Power BI report with **16 DAX measures**.
+**[Dashboard PDF](reports/Credit_Card_Risk_Dashboard.pdf)** · [Power BI file](powerbi/Credit_Card_Risk.pbix) · [SQL](sql) · [DAX measures](powerbi/Measures.dax) · [Summary of findings](reports/Executive_Summary_EN.md)
 
-![Portfolio overview: customer counts, default rate and repayment-status segments](reports/screenshots/overview.png)
+![Dashboard page 1: clients 2+ months late default at 3x the average rate](reports/screenshots/overview.png)
 
-## Business question
+## Three key insights
 
-Which historical customer segments have higher observed default rates, how large are those segments, and which patterns warrant further investigation?
+1. **Clients who are 2+ months late default at three times the average rate.** Their default rate is 69.55%, against 22.12% overall. They are 10.4% of clients but 32.8% of all defaults.
+2. **Repayment status matters more than credit limit.** At 2+ months late, about 70% of clients default at every credit limit. Credit limit separates risk only among clients who are less late: for those not late, the rate falls from 18.3% at low limits to 9.8% at high limits.
+3. **September's jump in late payments should not be read as a trend.** The share of late clients appears to rise from 14.8% to 22.7%, but delays appear to be coded differently from that month. Code 1 (one month late) covers 3,688 clients in September and at most 28 in any earlier month.
 
-This is descriptive analysis and rule-based segmentation. It does not claim a trained prediction model, a causal effect or a measured reduction in credit losses.
+**Recommendation:** review the 3,130 clients who are 2+ months late first. Also requiring three or more late months cuts the list to 1,952 clients, but the 1,178 clients it drops still default at 63.2%. Use the narrower rule only if the team can review about 2,000 clients.
 
-## Key findings
-
-| Historical segment | Clients | Next-month defaults | Observed default rate |
-|---|---:|---:|---:|
-| Full sample | 30,000 | 6,636 | 22.12% |
-| Latest repayment code ≥2 | 3,130 | 2,177 | 69.55% |
-| No positive delay code in the six historical periods | 19,931 | 2,334 | 11.71% |
-| Positive delay codes in 5–6 historical periods | 1,639 | 1,114 | 67.97% |
-| Credit limit below NT$100,000 | 11,450 | 3,412 | 29.80% |
-| Credit limit at least NT$300,000 | 5,117 | 700 | 13.68% |
-
-An exploratory review segment combines **latest repayment code ≥2** with **positive delay codes in at least three historical periods**. It contains **1,952 clients (6.51% of the sample)** and **1,433 defaults (21.59% of all defaults)**, with a 73.41% observed default rate. The rule was selected and assessed on the same sample; these are not out-of-sample model metrics.
-
-The findings support hypotheses for further analysis. For example, a lower default rate among high-limit clients does not establish that increasing limits reduces default.
+> These are patterns in one historical sample (Taiwan, 2005). They do not prove cause and effect, and the rules have not been tested on new data.
 
 ## Dashboard
 
-1. **Portfolio overview:** customer/default counts, sample default rate, average credit limit, and repayment/limit segments.
-2. **Risk segments:** frequency of positive delay codes, segment sizes and the exploratory review rule.
-3. **Payment history:** monthly statement/payment amounts and the share of customer-month records with positive delay codes.
+The Power BI report has four pages and 26 DAX measures. Each page title states its main finding.
+
+| Page | Question it answers |
+|---|---|
+| 1. Portfolio overview | How many clients default, and which groups stand out? |
+| 2. Risk segments | Does credit limit still matter once a client is late? |
+| 3. Payment history | How do statements, payments and delays change by month? |
+| 4. Review rule comparison | Which clients should be reviewed, and who does each rule miss? |
+
+![Dashboard page 2: at 2+ months late, default is about 70% at every credit limit](reports/screenshots/risk-segments.png)
 
 <details>
-<summary>View risk-segment and payment-history pages</summary>
+<summary>View pages 3 and 4</summary>
 
-![Risk-segment analysis](reports/screenshots/risk-segments.png)
+![Dashboard page 3: September's jump in delays coincides with a coding change](reports/screenshots/payment-history.png)
 
-![Six-month statement and payment history](reports/screenshots/payment-history.png)
+![Dashboard page 4: the 3-month rule leaves out clients who still default at 63%](reports/screenshots/review-rules.png)
 
 </details>
 
-## Data and definitions
+## Results in detail
 
-- **Source:** [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients), Yeh, I. (2009), [DOI: 10.24432/C55S3H](https://doi.org/10.24432/C55S3H).
-- **Coverage:** Taiwan; April–September 2005 history; one next-month default label per client.
-- **Currency:** NT$ / TWD, not VND.
-- **License:** CC BY 4.0; attribution and conversion details are in [DATA_LICENSE.md](DATA_LICENSE.md).
-- The input CSV preserves the 30,000 × 25 numeric source cells. The original target header was renamed to `DEFAULT_NEXT_MONTH`.
-- `PAY_0` represents September, followed by `PAY_2` through `PAY_6` for August through April. Source codes `-2` and `0` are retained as separate categories because the public description reviewed does not fully explain them.
+**Default rate by repayment status and credit limit** ([data](data/processed/StatusByLimit.csv))
 
-The source-defined default label is not treated as a Vietnamese regulatory NPL definition. Read the [data dictionary](docs/data-dictionary.vi.md) for field mappings and interpretation limits.
+| Latest repayment status | Below NT$100k | NT$100k to below 300k | NT$300k and above |
+|---|---:|---:|---:|
+| Not late | 18.30% | 12.20% | 9.77% |
+| 1 month late | 40.48% | 29.12% | 27.91% |
+| **2+ months late** | **70.08%** | **68.72%** | **69.27%** |
 
-## Workflow and model
+The group that is 2+ months late with the highest limit has only 179 clients, so its rate is less precise.
+
+**Comparing review rules** ([all 12 rules](data/processed/ReviewRuleComparison.csv))
+
+| Rule | Clients | Default rate | Share of all defaults |
+|---|---:|---:|---:|
+| 1+ month late | 6,818 | 50.29% | 51.67% |
+| **2+ months late** | **3,130** | **69.55%** | **32.81%** |
+| 2+ months late, and late in 3+ of 6 months | 1,952 | 73.41% | 21.59% |
+| 3+ months late | 463 | 71.92% | 5.02% |
+
+## How it works
 
 ```text
-UCI input CSV → SQL Server raw table → SQL views → verified CSV extracts → Power BI
+UCI CSV → SQL Server table → 5 SQL views → checked CSV extracts → Power BI
 ```
 
-SQL uses CTEs, `CASE`, `CROSS APPLY (VALUES ...)`, aggregation, `CAST` and `NULLIF` to build customer profiles, monthly history and segment summaries. Python orchestrates SQL loading, exports and reconciliation. Power BI imports the verified CSV extracts; it does not use DirectQuery.
+- **SQL Server:** cleans and reshapes the data into 180,000 client-month rows, using CTEs, `CASE`, `CROSS APPLY`, and the window functions `LAG`, `FIRST_VALUE` and `ROW_NUMBER`.
+- **Python:** loads the data, runs the SQL, exports the results and checks them against the source file.
+- **Power BI:** a one-to-many model from clients to monthly history, plus a separate table for the review rules.
 
-```text
-CustomerRisk[CustomerID] (1) ──→ CustomerMonthly[CustomerID] (many)
-```
+**Data checks:** totals for all 25 source columns match between the CSV and SQL Server, every client-month is unique, and every segment adds up to 30,000 clients and 6,636 defaults. No source rows were removed. Unusual values, such as 590 negative September statements, were kept and documented. See the [methodology](docs/METHODOLOGY.md) and [check results](reports/publication_validation.json).
 
-Filtering is one-way from customer profiles to monthly history. Customer counts/default rates use the 30,000-row table. Monthly trends use the 180,000-row table. There is one outcome label per client, so historical monthly default rates cannot be inferred from this dataset.
+## Run it yourself
 
-## Quick start
+**View the report:** open the [PDF](reports/Credit_Card_Risk_Dashboard.pdf), or download the [PBIX](powerbi/Credit_Card_Risk.pbix) and open it in Power BI Desktop. The data is included, so SQL Server is not needed.
 
-### View the completed analysis
-
-Download and open [Credit_Card_Risk.pbix](powerbi/Credit_Card_Risk.pbix) in Power BI Desktop. It includes the saved imported data, so viewing the snapshot does not require SQL Server. Alternatively, open the [three-page PDF](reports/Credit_Card_Risk_Dashboard.pdf) or [English summary](reports/Executive_Summary_EN.md).
-
-### Validate the included data without SQL Server
+**Check the numbers** (Python only, in PowerShell):
 
 ```powershell
 git clone https://github.com/duyenle247/credit-card-risk-analysis.git
 cd credit-card-risk-analysis
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python scripts/validate_outputs.py
 ```
 
-### Reproduce SQL and rebuild the editable Power BI project
-
-Prerequisites: Windows, SQL Server with a local instance, the **ODBC sqlcmd** utility and Power BI Desktop. The original analysis was run on SQL Server Express 2025.
-
-```powershell
-python scripts/run_analysis.py --server "lpc:.\SQLEXPRESS"
-python scripts/build_powerbi_project.py
-```
-
-Then open `powerbi/Credit_Card_Risk.pbip` and select **Refresh**. The builder sets a `DataFolder` Power Query parameter to this checkout's `data/processed` folder. After moving the project, rerun the builder or update that parameter. See the [complete reproduction guide](docs/REPRODUCE.md) for database permissions, sqlcmd discovery, manual SQL steps and PBIX refresh instructions.
-
-Refreshing Power BI reads the CSV exports. To incorporate SQL changes, rerun the SQL pipeline first, then refresh Power BI. Rebuilding the PBIP files rewrites the generated report definition, so save a copy of manual report edits first.
+**Rebuild everything:** this needs Windows, SQL Server, sqlcmd and Power BI Desktop. Follow the [reproduction guide](docs/REPRODUCE.md).
 
 ## Repository structure
 
 ```text
-data/raw/          Public UCI input CSV and provenance
-data/processed/    Customer, monthly and summary extracts from SQL
-sql/               Table/view definitions, analysis and quality checks
-powerbi/           Saved PBIX, editable PBIP project and DAX
-reports/           PDF, screenshots, findings and validation evidence
-docs/              Dictionary, methodology and reproduction guide
-scripts/           SQL pipeline, Power BI builder and output validator
+data/      Source CSV and the extracts produced by SQL
+sql/       Table, views, analysis queries and quality checks
+powerbi/   PBIX report, editable PBIP project and DAX measures
+reports/   Dashboard PDF, screenshots and written findings
+scripts/   SQL pipeline, Power BI builder and output checks
+docs/      Methodology, data dictionary (Vietnamese) and reproduction guide
 ```
 
-## Validation and cleaning decisions
+## Limitations
 
-- 30,000 unique customer IDs and no missing input cells.
-- All 25 raw numeric column totals reconciled between CSV and SQL Server.
-- All 180,000 customer-month keys are unique; monthly amounts and repayment codes are checked against their source columns.
-- Every segmentation dimension reconciles to 30,000 clients and 6,636 defaults.
-- The saved report was opened and refreshed in Power BI Desktop; credit-limit filtering and customer-to-month filtering were checked against SQL.
-- Preserve 35 duplicate attribute profiles with different IDs, 590 negative September statements, and 2,115 above-limit September statements for investigation rather than assuming errors. Unclassified demographic codes retain their source values.
+- The data covers Taiwan in 2005 and does not represent a bank in Vietnam today. Amounts are in NT$ (TWD).
+- The review rules were chosen and assessed on the same sample. A next step is to test them on a later group of clients.
+- There is one default outcome per client, so a default rate cannot be calculated for each historical month.
+- The source does not fully explain repayment codes `-2` and `0`. They are kept as separate categories, and "not late" means no reported delay.
 
-Evidence: [SQL results](reports/Validation_and_Results.json), [native Power BI checks](reports/PowerBI_Native_QA.json), and [publication checks](reports/publication_validation.json).
+## Data source
 
-## Limitations and next steps
+Yeh, I. (2009). [Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C55S3H](https://doi.org/10.24432/C55S3H). Licensed under CC BY 4.0; see [DATA_LICENSE.md](DATA_LICENSE.md).
 
-The historical sample is not representative of a current Vietnamese bank. Associations do not establish causation. No realized loss, recovery amount, intervention result or out-of-sample model performance is available. Same-month payments divided by statements are not treated as a validated recovery rate, and six statement snapshots are not summed and called current exposure.
-
-Next steps are validation on a later cohort, sensitivity checks on segment thresholds, and a prediction baseline with a clearly defined evaluation design if suitable data becomes available.
-
-## References
-
-Dataset: Yeh, I. (2009), UCI, DOI 10.24432/C55S3H, CC BY 4.0. Topic/background references: [Power BI example](https://github.com/joseayonwu/credit-risk-analysis-powerbi) and [visual analytics notebook](https://github.com/mario-melo-data/credit-risk-visual-analytics). The SQL workflow, segment rules, calculated findings and report layout in this repository were created for this project.
+Background references: [Power BI example](https://github.com/joseayonwu/credit-risk-analysis-powerbi) and [visual analytics notebook](https://github.com/mario-melo-data/credit-risk-visual-analytics). The SQL workflow, segment rules, findings and report layout here were created for this project.

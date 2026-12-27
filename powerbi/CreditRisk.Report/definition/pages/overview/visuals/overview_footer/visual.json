@@ -3,11 +3,11 @@
   "name": "overview_footer",
   "position": {
     "x": 28,
-    "y": 753,
-    "z": 11,
+    "y": 726,
+    "z": 3,
     "width": 1224,
-    "height": 30,
-    "tabOrder": 7558
+    "height": 48,
+    "tabOrder": 7288
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "SOURCE  UCI Default of Credit Card Clients (CC BY 4.0)  |  Personal portfolio project  |  Filters update charts and KPI cards.",
+                    "value": "Past association in one sample, not a lending policy. Source: UCI Default of Credit Card Clients (CC BY 4.0).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
+                      "fontSize": "11pt",
                       "fontWeight": "normal",
                       "color": "#536579"
                     }

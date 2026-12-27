@@ -5,7 +5,7 @@
     "x": 28,
     "y": 20,
     "z": 0,
-    "width": 900,
+    "width": 920,
     "height": 48,
     "tabOrder": 228
   },
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "CREDIT CARD RISK | PORTFOLIO",
+                    "value": "Clients 2+ months late default at 3x the average rate",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "25pt",
+                      "fontSize": "22pt",
                       "fontWeight": "bold",
                       "color": "#16324F"
                     }

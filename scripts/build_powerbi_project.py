@@ -27,6 +27,9 @@ measures=[
  ('Review Defaults','CALCULATE([Defaults], CustomerRisk[ReviewSegmentFlag] = 1)','#,0'),
  ('Review Default Rate','DIVIDE([Review Defaults], [Review Customers])','0.00%'),
  ('Review Share of Defaults','DIVIDE([Review Defaults], [Defaults])','0.00%'),
+ ('Broad Review Customers','CALCULATE([Customers], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2))','#,0'),
+ ('Broad Review Default Rate','CALCULATE([Default Rate], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2))','0.00%'),
+ ('Broad Review Share of Defaults','DIVIDE(CALCULATE([Defaults], KEEPFILTERS(CustomerRisk[RecentRepaymentCode] >= 2)), [Defaults])','0.00%'),
  ('Full Sample Default Rate','CALCULATE([Default Rate], REMOVEFILTERS(CustomerRisk))','0.00%')
 ]
 monthly_measures=[
@@ -35,11 +38,22 @@ monthly_measures=[
  ('Monthly Customers','DISTINCTCOUNT(CustomerMonthly[CustomerID])','#,0'),
  ('Delayed Customer Months','SUM(CustomerMonthly[DelayedFlag])','#,0'),
  ('Delayed Customer Month Rate','DIVIDE([Delayed Customer Months], COUNTROWS(CustomerMonthly))','0.00%'),
+ ('Share at Code 1','DIVIDE(SUM(CustomerMonthly[Code1Flag]), COUNTROWS(CustomerMonthly))','0.00%'),
+ ('Share at Code 2+','DIVIDE(SUM(CustomerMonthly[Code2PlusFlag]), COUNTROWS(CustomerMonthly))','0.00%'),
  ('Avg Monthly Statements','DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Statement Amount]), 1000000)','#,0.0'),
  ('Avg Monthly Payments','DIVIDE(AVERAGEX(VALUES(CustomerMonthly[MonthLabel]), [Payment Amount]), 1000000)','#,0.0')
 ]
+# Rules overlap, so these return blank unless exactly one rule is in context.
+rule_measures=[
+ ('Rule Clients','SELECTEDVALUE(ReviewRuleComparison[Customers])','#,0'),
+ ('Rule Default Rate','SELECTEDVALUE(ReviewRuleComparison[DefaultRate])','0.0%'),
+ ('Rule Share of Defaults','SELECTEDVALUE(ReviewRuleComparison[ShareOfDefaults])','0.0%'),
+ ('Excluded Clients','SELECTEDVALUE(ReviewRuleComparison[ExcludedCustomers])','#,0'),
+ ('Excluded Default Rate','SELECTEDVALUE(ReviewRuleComparison[ExcludedDefaultRate])','0.0%')
+]
+SORT_BY={'RuleLabel':'RuleOrder','RecentDelayGroup':'RecentDelayOrder'}
 tables=[]
-for name,measure_list in [('CustomerRisk',measures),('CustomerMonthly',monthly_measures)]:
+for name,measure_list in [('CustomerRisk',measures),('CustomerMonthly',monthly_measures),('ReviewRuleComparison',rule_measures)]:
     file=ROOT/'data'/'processed'/(name+'.csv')
     frame=pd.read_csv(file)
     columns=[]; type_pairs=[]
@@ -50,6 +64,7 @@ for name,measure_list in [('CustomerRisk',measures),('CustomerMonthly',monthly_m
         else: dt='string'; mt='type text'
         entry={'name':col,'dataType':dt,'sourceColumn':col,'summarizeBy':'none'}
         if col=='CustomerID' and name=='CustomerRisk': entry['isKey']=True
+        if col in SORT_BY: entry['sortByColumn']=SORT_BY[col]
         if dt=='dateTime': entry['formatString']='yyyy-MM'
         columns.append(entry)
         type_pairs.append('{"'+col+'", '+mt+'}')
@@ -66,7 +81,7 @@ model={'name':'CreditRisk','compatibilityLevel':1600,'model':{'culture':'en-US',
  'sourceQueryCulture':'en-US','dataAccessOptions':{'legacyRedirects':True,'returnErrorValuesAsNull':True},'tables':tables,
  'relationships':[{'name':'Customer_to_Month','fromTable':'CustomerMonthly','fromColumn':'CustomerID','toTable':'CustomerRisk','toColumn':'CustomerID','crossFilteringBehavior':'oneDirection'}],
  'expressions':[{'name':'DataFolder','kind':'m','expression':'"'+str(ROOT/'data'/'processed')+'" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]'}],
- 'annotations':[{'name':'PBI_QueryOrder','value':'["CustomerRisk","CustomerMonthly"]'},{'name':'__PBI_TimeIntelligenceEnabled','value':'0'}]}}
+ 'annotations':[{'name':'PBI_QueryOrder','value':'["CustomerRisk","CustomerMonthly","ReviewRuleComparison"]'},{'name':'__PBI_TimeIntelligenceEnabled','value':'0'}]}}
 dump(MODEL/'model.bim',model)
 
 dump(DEF/'version.json',{'$schema':schema+'definition/versionMetadata/1.0.0/schema.json','version':'2.0.0'})
@@ -75,7 +90,7 @@ dump(DEF/'report.json',{'$schema':schema+'definition/report/1.0.0/schema.json','
  'settings':{'defaultFilterActionIsDataFilter':True,'useEnhancedTooltips':True},
  'annotations':[{'name':'Data provenance','value':'UCI 350. SQL Server views -> verified CSV extracts -> Power BI import. Amounts NT$, history Apr-Sep 2005.'}]})
 
-NAVY='#16324F'; TEAL='#087F8C'; INK='#203449'; MUTED='#536579'; BG='#F2F5F8'
+NAVY='#16324F'; TEAL='#087F8C'; INK='#203449'; MUTED='#536579'; BG='#F2F5F8'; PALE='#9DB4C0'
 def literal(value): return {'expr':{'Literal':{'Value':value}}}
 def text_literal(value): return literal("'"+value.replace("'","''")+"'")
 def fill(color): return {'solid':{'color':text_literal(color)}}
@@ -104,8 +119,13 @@ def card(page,name,table,metric,title,x,y,w=284):
                   'categoryLabels':[{'properties':{'show':literal('false')}}]},
        'visualContainerObjects':container(title),'drillFilterOtherVisuals':True}
     write_visual(page,name,x,y,w,110,visual)
-def chart(page,name,table,category,metrics,title,x,y,w,h=340,kind='clusteredBarChart',ascending=True):
+def value_color(table,name,value,color):
+    field=column(table,name)['field']
+    return {'properties':{'fill':fill(color)},'selector':{'data':[{'scopeId':{'Comparison':{'ComparisonKind':0,'Left':field,'Right':{'Literal':{'Value':"'"+value+"'"}}}}}]}}
+def chart(page,name,table,category,metrics,title,x,y,w,h=340,kind='clusteredBarChart',ascending=True,label_space=None,series=None,names=None,highlight=None):
     qs={'Category':{'projections':[column(table,category)]},'Y':{'projections':[measure(table,m) for m in metrics]}}
+    for projection,shown in zip(qs['Y']['projections'],names or []): projection['displayName']=shown
+    if series: qs['Series']={'projections':[column(table,series[0])]}
     visual={'visualType':kind,'query':{'queryState':qs,'sortDefinition':{'sort':[{'field':column(table,category)['field'],'direction':'Ascending' if ascending else 'Descending'}],'isDefaultSort':True}},
       'objects':{'categoryAxis':[{'properties':{'fontSize':literal('9D' if kind=='clusteredBarChart' else '11D'),'fontColor':fill(MUTED),'showAxisTitle':literal('false')}}],
                  'valueAxis':[{'properties':{'fontSize':literal('10D'),'fontColor':fill(MUTED),'showAxisTitle':literal('false')}}],
@@ -113,60 +133,83 @@ def chart(page,name,table,category,metrics,title,x,y,w,h=340,kind='clusteredBarC
                  'labels':[{'properties':{'show':literal('true' if kind!='lineChart' else 'false'),'fontSize':literal('11D'),'labelPrecision':literal('1D')}}],
                  'legend':[{'properties':{'show':literal('true' if len(metrics)>1 else 'false'),'position':text_literal('Top')}}]},
       'visualContainerObjects':container(title),'drillFilterOtherVisuals':True}
+    if series:
+        visual['objects']['dataPoint']=[value_color(table,series[0],value,color) for value,color in series[1]]
+        visual['objects']['legend']=[{'properties':{'show':literal('true'),'position':text_literal('Top'),'showTitle':literal('false')}}]
+    if highlight:
+        visual['objects']['dataPoint']=[{'properties':{'defaultColor':fill(PALE)}},value_color(table,category,highlight,TEAL)]
+    if label_space: visual['objects']['categoryAxis'][0]['properties']['maxMarginFactor']=literal(str(label_space)+'L')
     write_visual(page,name,x,y,w,h,visual)
 def slicer(page,name,field,title,x=966,y=28):
     visual={'visualType':'slicer','query':{'queryState':{'Values':{'projections':[column('CustomerRisk',field)]}}},
-      'objects':{'data':[{'properties':{'mode':text_literal('Dropdown')}}]},'visualContainerObjects':container(title),'drillFilterOtherVisuals':True}
+      'objects':{'data':[{'properties':{'mode':text_literal('Dropdown')}}],'header':[{'properties':{'show':literal('false')}}]},'visualContainerObjects':container(title),'drillFilterOtherVisuals':True}
     write_visual(page,name,x,y,286,84,visual)
-def table_visual(page,name,fields,title,x,y,w,h):
+def table_visual(page,name,fields,title,x,y,w,h,totals=True,text_size=12,row_padding=8,headers=None):
     projections=[]
     for table,field,is_measure in fields:
         projections.append(measure(table,field) if is_measure else column(table,field,False))
+    for projection,header in zip(projections,headers or []): projection['displayName']=header
     visual={'visualType':'tableEx','query':{'queryState':{'Values':{'projections':projections}}},
-      'objects':{'grid':[{'properties':{'textSize':literal('12D'),'rowPadding':literal('8D')}}]},
+      'objects':{'grid':[{'properties':{'textSize':literal(str(text_size)+'D'),'rowPadding':literal(str(row_padding)+'D')}}]},
       'visualContainerObjects':container(title),'drillFilterOtherVisuals':True}
+    if not totals: visual['objects']['total']=[{'properties':{'totals':literal('false')}}]
     write_visual(page,name,x,y,w,h,visual)
 
-pages=[('overview','01 | Portfolio overview'),('segments','02 | Risk segments'),('history','03 | Payment history')]
+pages=[('overview','01 | Portfolio overview'),('segments','02 | Risk segments'),('history','03 | Payment history'),('rules','04 | Review rule comparison')]
 dump(DEF/'pages'/'pages.json',{'$schema':schema+'definition/pagesMetadata/1.0.0/schema.json','pageOrder':[p[0] for p in pages],'activePageName':'overview'})
 for key,label in pages:
     dump(DEF/'pages'/key/'page.json',{'$schema':schema+'definition/page/1.0.0/schema.json','name':key,'displayName':label,'displayOption':'FitToPage','width':1280,'height':800,
       'objects':{'background':[{'properties':{'color':fill(BG),'transparency':literal('0D')}}]}})
 
+def frame(p,title,subtitle,action,note):
+    """Same frame on every page: conclusion as title, one action line, one note."""
+    textbox(p,'title',title,28,20,920,48,22,NAVY,True)
+    textbox(p,'subtitle',subtitle,28,72,920,42,12,MUTED)
+    textbox(p,'finding',action,28,664,1224,48,15,NAVY,True)
+    textbox(p,'footer',note,28,726,1224,48,11,MUTED)
+def cards(p,table,items):
+    for i,(m,t) in enumerate(items): card(p,'kpi_'+str(i),table,m,t,28+i*306,130)
+
 p='overview'
-textbox(p,'title','CREDIT CARD RISK | PORTFOLIO',28,20,900,48,25,NAVY,True)
-textbox(p,'subtitle','UCI 350 • 30,000 clients • Taiwan • Apr–Sep 2005 history • Amounts in NT$',28,72,900,30,12,MUTED)
-slicer(p,'limit_filter','LimitBand','Filter: credit limit band')
-for i,(m,t) in enumerate([('Customers','CUSTOMERS'),('Defaults','NEXT-MONTH DEFAULTS'),('Default Rate','DEFAULT RATE'),('Average Credit Limit','AVG CREDIT LIMIT (NT$)')]):
-    card(p,'kpi_'+str(i),'CustomerRisk',m,t,28+i*306,130)
-chart(p,'recent','CustomerRisk','RecentStatusGroup',['Default Rate'],'Default rate by latest repayment status',28,264,596)
-chart(p,'limit','CustomerRisk','LimitBand',['Default Rate'],'Default rate by credit limit band (NT$)',648,264,604)
-textbox(p,'finding','FULL-SAMPLE FINDING  |  Latest delay of 2+ months: 3,130 clients; 69.55% default vs 22.12% overall.',28,626,1224,54,15,NAVY,True)
-textbox(p,'scope','Historical association, not a validated lending rule. Source codes -2 and 0 are retained as separate categories.',28,690,1224,44,12,MUTED)
-textbox(p,'footer','SOURCE  UCI Default of Credit Card Clients (CC BY 4.0)  |  Personal portfolio project  |  Filters update charts and KPI cards.',28,753,1224,30,10,MUTED)
+frame(p,'Clients 2+ months late default at 3x the average rate',
+      'All 30,000 clients: 69.6% default when 2+ months late, against 22.1% overall. Taiwan, 2005, amounts in NT$.',
+      'WHAT TO DO  |  Review the 3,130 clients who are 2+ months late first: 10.4% of clients, 32.8% of all defaults.',
+      'Past association in one sample, not a lending policy. Source: UCI Default of Credit Card Clients (CC BY 4.0).')
+slicer(p,'limit_filter','LimitBand','Credit limit (NT$)')
+cards(p,'CustomerRisk',[('Customers','CLIENTS'),('Defaults','DEFAULTS NEXT MONTH'),('Default Rate','DEFAULT RATE'),('Average Credit Limit','AVERAGE CREDIT LIMIT (NT$)')])
+chart(p,'recent','CustomerRisk','RecentStatusGroup',['Default Rate'],'Default rate by latest repayment status',28,264,596,380,label_space=40,highlight='5. Delay 2+ months')
+chart(p,'limit','CustomerRisk','LimitBand',['Default Rate'],'Default rate by credit limit (NT$)',648,264,604,380,label_space=40)
 
 p='segments'
-textbox(p,'title','RISK SEGMENTS | FREQUENCY & SCALE',28,20,900,48,25,NAVY,True)
-textbox(p,'subtitle','Exploratory review rule: latest repayment code ≥2 AND 3+ historical months with positive delay codes.',28,72,900,42,12,MUTED)
-slicer(p,'age_filter','AgeBand','Filter: age band')
-for i,(m,t) in enumerate([('Review Customers','REVIEW SEGMENT CLIENTS'),('Review Default Rate','REVIEW SEGMENT DEFAULT RATE'),('Review Share of Defaults','SHARE OF DEFAULT CASES'),('Full Sample Default Rate','FULL-SAMPLE BENCHMARK')]):
-    card(p,'kpi_'+str(i),'CustomerRisk',m,t,28+i*306,130)
-chart(p,'frequency','CustomerRisk','DelinquencyBand',['Default Rate'],'Default rate by number of delayed months',28,264,596)
-table_visual(p,'table',[('CustomerRisk','DelinquencyBand',False),('CustomerRisk','Customers',True),('CustomerRisk','Defaults',True),('CustomerRisk','Default Rate',True)],'Segment size alongside default rate',648,264,604,340)
-textbox(p,'finding','FULL-SAMPLE FINDING  |  The review segment contains 1,952 clients (6.51% of the sample) and 1,433 defaults.',28,626,1224,54,15,NAVY,True)
-textbox(p,'scope','Rule selected and assessed on the same historical sample. Its 73.41% default rate is descriptive; it is not out-of-sample model performance.',28,690,1224,46,12,MUTED)
-textbox(p,'footer','No observed revenue, realized loss or intervention outcome is available. No claim of reduced defaults or financial savings.',28,753,1224,30,10,MUTED)
+frame(p,'At 2+ months late, default is about 70% at every credit limit',
+      'All 30,000 clients: credit limit separates risk only below 2 months late (not late: 18.3% at low limits, 9.8% at high limits).',
+      'WHAT TO DO  |  Rank clients by repayment status first; use credit limit only to rank those below 2 months late.',
+      'Late = latest repayment code above 0. Association only: it does not show that raising a limit would lower default.')
+slicer(p,'age_filter','AgeBand','Age')
+cards(p,'CustomerRisk',[('Broad Review Customers','CLIENTS 2+ MONTHS LATE'),('Broad Review Default Rate','THEIR DEFAULT RATE'),('Broad Review Share of Defaults','SHARE OF ALL DEFAULTS'),('Full Sample Default Rate','AVERAGE, ALL CLIENTS')])
+chart(p,'status_limit','CustomerRisk','RecentDelayGroup',['Default Rate'],'Default rate by latest repayment status and credit limit (NT$)',28,264,700,380,kind='clusteredColumnChart',
+      series=('LimitBand',[('1. Below 100k',NAVY),('2. 100k to below 300k',TEAL),('3. 300k and above',PALE)]))
+table_visual(p,'table',[('CustomerRisk','DelinquencyBand',False),('CustomerRisk','Customers',True),('CustomerRisk','Defaults',True),('CustomerRisk','Default Rate',True)],'More delayed months, higher default rate',752,264,500,380,
+    headers=['Months delayed (of 6)','Clients','Defaults','Default rate'])
 
 p='history'
-textbox(p,'title','PAYMENT HISTORY | SIX MONTHS',28,20,900,48,25,NAVY,True)
-textbox(p,'subtitle','180,000 client-month rows • Monthly amounts are snapshots; the outcome label is observed once per client.',28,72,900,42,12,MUTED)
-slicer(p,'history_filter','DelinquencyBand','Filter: delay frequency group')
-for i,(m,t) in enumerate([('Monthly Customers','CLIENTS IN HISTORY'),('Avg Monthly Statements','AVG MONTHLY STATEMENTS (NT$ m)'),('Avg Monthly Payments','AVG MONTHLY PAYMENTS (NT$ m)'),('Delayed Customer Month Rate','DELAYED CLIENT-MONTH SHARE')]):
-    card(p,'kpi_'+str(i),'CustomerMonthly',m,t,28+i*306,130)
-chart(p,'amounts','CustomerMonthly','MonthLabel',['Statement Amount','Payment Amount'],'Monthly statement and payment amounts (NT$)',28,264,596,kind='lineChart')
-chart(p,'delayed','CustomerMonthly','MonthLabel',['Delayed Customer Month Rate'],'Share of clients with positive delay codes by month',648,264,604,kind='clusteredColumnChart')
-textbox(p,'finding','READING THE CHARTS  |  Each monthly period contains 30,000 clients before filtering. Positive codes identify reported delays.',28,626,1224,54,15,NAVY,True)
-textbox(p,'scope','Statement amounts and payment amounts describe different quantities. Their same-month ratio is not a validated debt recovery rate.',28,690,1224,46,12,MUTED)
-textbox(p,'footer','Do not sum six monthly balances and call the result current exposure. Historical monthly default rates are unavailable in this dataset.',28,753,1224,30,10,MUTED)
+frame(p,"September's jump in delays coincides with a coding change",
+      'Code 1 (1 month late) covers 3,688 clients in September, but at most 28 in any earlier month.',
+      'HOW TO READ  |  Compare April to August only: clients with a reported delay rose from 10.3% to 14.8%.',
+      'Monthly amounts are snapshots: do not add them up as current debt, and do not read payments / statements as a recovery rate.')
+slicer(p,'history_filter','DelinquencyBand','Months delayed (of 6)')
+cards(p,'CustomerMonthly',[('Monthly Customers','CLIENTS'),('Avg Monthly Statements','AVG MONTHLY STATEMENTS (NT$ m)'),('Avg Monthly Payments','AVG MONTHLY PAYMENTS (NT$ m)'),('Delayed Customer Month Rate','CLIENT-MONTHS WITH A DELAY')])
+chart(p,'amounts','CustomerMonthly','MonthLabel',['Statement Amount','Payment Amount'],'Total statements and payments by month (NT$)',28,264,596,380,kind='lineChart',names=['Statements','Payments'])
+chart(p,'delayed','CustomerMonthly','MonthLabel',['Share at Code 2+','Share at Code 1'],'Share of clients with a reported delay, by month',648,264,604,380,kind='columnChart',names=['Code 2+ (2+ months late)','Code 1 (1 month late)'])
 
-print(json.dumps({'entry_point':str(PBI/'Credit_Card_Risk.pbip'),'pages':len(pages),'visuals':len(list(DEF.rglob('visual.json'))),'tables':len(tables),'measures':len(measures)+len(monthly_measures)},indent=2))
+p='rules'
+frame(p,'The 3-month rule leaves out clients who still default at 63%',
+      'Code 2+ = 2 or more months late now. "3+ months" = also late in at least 3 of the last 6 months.',
+      'WHAT TO DO  |  Review all 3,130 clients at code 2+; add the 3-month rule only if the team can review about 2,000.',
+      'Excluded = clients who meet the code condition but not the month condition. Rules overlap and were tested on this sample only.')
+cards(p,'CustomerRisk',[('Broad Review Default Rate','CODE 2+ | DEFAULT RATE'),('Broad Review Share of Defaults','CODE 2+ | SHARE OF DEFAULTS'),('Review Default Rate','CODE 2+ & 3 MONTHS | RATE'),('Review Share of Defaults','CODE 2+ & 3 MONTHS | SHARE')])
+table_visual(p,'table',[('ReviewRuleComparison','RuleLabel',False)]+[('ReviewRuleComparison',m,True) for m,_,_ in rule_measures],'Size and default rate of each rule, and who it leaves out',28,264,740,380,totals=False,
+    text_size=10,row_padding=3,headers=['Rule','Clients','Default rate','Share of defaults','Excluded clients','Excluded default rate'])
+chart(p,'capture','ReviewRuleComparison','RuleLabel',['Rule Share of Defaults'],'Share of all defaults inside each rule',788,264,464,380,label_space=45,highlight='Code 2+ | any months')
+
+print(json.dumps({'entry_point':str(PBI/'Credit_Card_Risk.pbip'),'pages':len(pages),'visuals':len(list(DEF.rglob('visual.json'))),'tables':len(tables),'measures':len(measures)+len(monthly_measures)+len(rule_measures)},indent=2))

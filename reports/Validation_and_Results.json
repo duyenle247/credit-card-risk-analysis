@@ -8,6 +8,16 @@
   "review_defaults": 1433,
   "review_default_rate": 0.7341188524590164,
   "review_share_of_all_defaults": 0.2159433393610609,
+  "broad_rule": "RecentRepaymentCode >= 2",
+  "broad_customers": 3130,
+  "broad_defaults": 2177,
+  "broad_default_rate": 0.6955271565495208,
+  "broad_share_of_all_defaults": 0.3280590717299578,
+  "excluded_by_month_condition": {
+    "customers": 1178,
+    "defaults": 744,
+    "default_rate": 0.631578947368421
+  },
   "other_customers": 28048,
   "other_default_rate": 0.1855034227039361,
   "duplicate_attributes_excluding_id": 35,

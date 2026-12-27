@@ -4,7 +4,7 @@
   "position": {
     "x": 966,
     "y": 28,
-    "z": 2,
+    "z": 4,
     "width": 286,
     "height": 84,
     "tabOrder": 1246
@@ -47,6 +47,19 @@
             }
           }
         }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -63,7 +76,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Filter: credit limit band'"
+                  "Value": "'Credit limit (NT$)'"
                 }
               }
             },

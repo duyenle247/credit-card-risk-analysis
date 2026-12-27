@@ -5,7 +5,7 @@
     "x": 28,
     "y": 72,
     "z": 1,
-    "width": 900,
+    "width": 920,
     "height": 42,
     "tabOrder": 748
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Exploratory review rule: latest repayment code ≥2 AND 3+ historical months with positive delay codes.",
+                    "value": "All 30,000 clients: credit limit separates risk only below 2 months late (not late: 18.3% at low limits, 9.8% at high limits).",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

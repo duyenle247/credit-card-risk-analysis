@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
-  "name": "history_scope",
+  "name": "rules_subtitle",
   "position": {
     "x": 28,
-    "y": 690,
-    "z": 10,
-    "width": 1224,
-    "height": 46,
-    "tabOrder": 6928
+    "y": 72,
+    "z": 1,
+    "width": 920,
+    "height": 42,
+    "tabOrder": 748
   },
   "visual": {
     "visualType": "textbox",
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Statement amounts and payment amounts describe different quantities. Their same-month ratio is not a validated debt recovery rate.",
+                    "value": "Code 2+ = 2 or more months late now. \"3+ months\" = also late in at least 3 of the last 6 months.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12pt",

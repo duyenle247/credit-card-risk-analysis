@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
-  "name": "segments_scope",
+  "name": "rules_footer",
   "position": {
     "x": 28,
-    "y": 690,
-    "z": 10,
+    "y": 726,
+    "z": 3,
     "width": 1224,
-    "height": 46,
-    "tabOrder": 6928
+    "height": 48,
+    "tabOrder": 7288
   },
   "visual": {
     "visualType": "textbox",
@@ -19,10 +19,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Rule selected and assessed on the same historical sample. Its 73.41% default rate is descriptive; it is not out-of-sample model performance.",
+                    "value": "Excluded = clients who meet the code condition but not the month condition. Rules overlap and were tested on this sample only.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12pt",
+                      "fontSize": "11pt",
                       "fontWeight": "normal",
                       "color": "#536579"
                     }

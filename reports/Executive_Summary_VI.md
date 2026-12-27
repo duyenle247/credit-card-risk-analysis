@@ -1,4 +1,4 @@
-# Phân tích rủi ro tín dụng thẻ — báo cáo V1
+# Phân tích rủi ro tín dụng thẻ
 
 **Dự án cá nhân | SQL Server, Power BI, Python | Tháng 12/2026**
 
@@ -25,6 +25,9 @@ Nguồn: [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/datase
 3. **Hạn mức thấp đi kèm default cao hơn trong mẫu.** Nhóm dưới NT$100.000 có tỷ lệ 29,80%, so với 13,68% ở nhóm từ NT$300.000. Không suy ra rằng tăng hạn mức sẽ làm giảm default; cần xem thêm hồ sơ và quy trình cấp hạn mức.
 4. **Phân khúc kiểm tra bổ sung theo quy tắc minh bạch:** mã gần nhất >=2 và có ít nhất 3 tháng với mã trả chậm dương. Có 1.952 khách hàng (6,51% mẫu), gồm 1.433 default (21,59% tổng số default), tỷ lệ trong nhóm 73,41%. Quy tắc được chọn và đánh giá trên cùng mẫu; không phải độ chính xác hoặc hiệu quả dự báo ngoài mẫu.
 5. **Mức sao kê/hạn mức cần được xem cùng lịch sử thanh toán.** Nhóm trên 100% có tỷ lệ default 30,07%; không dùng tỷ lệ này một mình để quyết định tín dụng.
+6. **Quy tắc rộng bao phủ tốt hơn.** Chỉ dùng mã gần nhất >=2 cho 3.130 khách hàng, tỷ lệ default 69,55% và 32,81% tổng số default. Điều kiện "ít nhất 3 tháng" loại ra 1.178 khách hàng vẫn có tỷ lệ default 63,16%. Nên dùng quy tắc rộng khi ưu tiên bao phủ, quy tắc hẹp khi nguồn lực xem xét hạn chế.
+7. **Tháng 9 không so sánh trực tiếp được với các tháng trước về mã trả chậm.** Mức tăng 14,8% lên 22,7% trùng với thay đổi cách mã hóa: mã 1 có 3.688 khách hàng trong tháng 9, nhiều nhất 28 khách hàng ở mỗi tháng trước. Không diễn giải đây là xu hướng.
+8. **Xét tình trạng trả chậm trước, hạn mức sau.** Ở nhóm không chậm, tỷ lệ default giảm từ 18,30% (hạn mức dưới NT$100.000) xuống 9,77% (từ NT$300.000). Ở nhóm chậm từ 2 tháng, tỷ lệ là 68,72%–70,08% ở mọi mức hạn mức.
 
 ## Đề xuất kiểm chứng tiếp
 

@@ -4,7 +4,7 @@
   "position": {
     "x": 640,
     "y": 130,
-    "z": 5,
+    "z": 7,
     "width": 284,
     "height": 110,
     "tabOrder": 1940
@@ -23,11 +23,11 @@
                       "Entity": "CustomerRisk"
                     }
                   },
-                  "Property": "Review Share of Defaults"
+                  "Property": "Broad Review Share of Defaults"
                 }
               },
-              "queryRef": "CustomerRisk.Review Share of Defaults",
-              "nativeQueryRef": "Review Share of Defaults"
+              "queryRef": "CustomerRisk.Broad Review Share of Defaults",
+              "nativeQueryRef": "Broad Review Share of Defaults"
             }
           ]
         }
@@ -93,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'SHARE OF DEFAULT CASES'"
+                  "Value": "'SHARE OF ALL DEFAULTS'"
                 }
               }
             },

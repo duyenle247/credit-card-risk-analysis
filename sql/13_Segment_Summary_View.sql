@@ -1,6 +1,8 @@
 ﻿USE CreditCardRisk_UCI;
 GO
 
+-- Segment summary: client count, defaults and default rate for six one-way segmentations.
+-- CROSS APPLY gives each client one row per dimension, so a single GROUP BY covers all of them.
 CREATE OR ALTER VIEW dbo.vw_Segments_V1 AS
 SELECT s.Dimension, s.Segment, COUNT(*) AS Customers,
        SUM(c.DefaultNextMonth) AS Defaults,

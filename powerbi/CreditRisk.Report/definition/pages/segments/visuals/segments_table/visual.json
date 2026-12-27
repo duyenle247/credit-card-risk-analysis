@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "segments_table",
   "position": {
-    "x": 648,
+    "x": 752,
     "y": 264,
-    "z": 8,
-    "width": 604,
-    "height": 340,
-    "tabOrder": 3288
+    "z": 10,
+    "width": 500,
+    "height": 380,
+    "tabOrder": 3392
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "CustomerRisk.DelinquencyBand",
-              "nativeQueryRef": "DelinquencyBand"
+              "nativeQueryRef": "DelinquencyBand",
+              "displayName": "Months delayed (of 6)"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "CustomerRisk.Customers",
-              "nativeQueryRef": "Customers"
+              "nativeQueryRef": "Customers",
+              "displayName": "Clients"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "CustomerRisk.Defaults",
-              "nativeQueryRef": "Defaults"
+              "nativeQueryRef": "Defaults",
+              "displayName": "Defaults"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "CustomerRisk.Default Rate",
-              "nativeQueryRef": "Default Rate"
+              "nativeQueryRef": "Default Rate",
+              "displayName": "Default rate"
             }
           ]
         }
@@ -111,7 +115,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segment size alongside default rate'"
+                  "Value": "'More delayed months, higher default rate'"
                 }
               }
             },

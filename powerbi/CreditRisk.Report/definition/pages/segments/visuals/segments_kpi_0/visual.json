@@ -4,7 +4,7 @@
   "position": {
     "x": 28,
     "y": 130,
-    "z": 3,
+    "z": 5,
     "width": 284,
     "height": 110,
     "tabOrder": 1328
@@ -23,11 +23,11 @@
                       "Entity": "CustomerRisk"
                     }
                   },
-                  "Property": "Review Customers"
+                  "Property": "Broad Review Customers"
                 }
               },
-              "queryRef": "CustomerRisk.Review Customers",
-              "nativeQueryRef": "Review Customers"
+              "queryRef": "CustomerRisk.Broad Review Customers",
+              "nativeQueryRef": "Broad Review Customers"
             }
           ]
         }
@@ -93,7 +93,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'REVIEW SEGMENT CLIENTS'"
+                  "Value": "'CLIENTS 2+ MONTHS LATE'"
                 }
               }
             },
